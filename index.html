@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndustrialFlex — Marketplace B2B Industrielle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/marketplace.css" />
+  <link rel="stylesheet" href="css/capacity.css" />
+  <link rel="stylesheet" href="css/expertise.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ══════════════ AUTH ══════════════ -->
+    <div id="page-login" class="auth-page active"></div>
+    <div id="page-register" class="auth-page"></div>
+
+    <!-- ══════════════ APP SHELL ══════════════ -->
+    <div id="page-app" class="page">
+      <nav class="topnav" id="topnav"></nav>
+      <div class="app-body">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content" id="main-content">
+          <!-- Views injected by JS -->
+          <div id="view-dashboard"     class="view"></div>
+          <div id="view-marketplace"   class="view"></div>
+          <div id="view-detail"        class="view"></div>
+          <div id="view-capacity"      class="view"></div>
+          <div id="view-expertise"     class="view"></div>
+          <div id="view-orders"        class="view"></div>
+          <div id="view-listings"      class="view"></div>
+          <div id="view-post-listing"  class="view"></div>
+          <div id="view-post-capacity" class="view"></div>
+          <div id="view-post-need"     class="view"></div>
+          <div id="view-post-expert"   class="view"></div>
+          <div id="view-expert-detail" class="view"></div>
+          <div id="view-capacity-detail" class="view"></div>
+          <div id="view-messages"      class="view"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ══════════════ MODALS ══════════════ -->
+    <div id="modal-order"   class="modal-overlay"></div>
+    <div id="modal-contact" class="modal-overlay"></div>
+    <div id="modal-match"   class="modal-overlay"></div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
+  </div>
+
+  <!-- ══ SDKs externes ══ -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://js.stripe.com/v3/"></script>
+
+  <!-- ══ Config (remplir js/env.js) ══ -->
+  <script src="js/env.js"></script>
+
+  <!-- ══ API Layer ══ -->
+  <script src="js/api/supabase.js"></script>
+  <script src="js/api/stripe.js"></script>
+  <script src="js/api/api.js"></script>
+
+  <!-- ══ Data mock + Utils ══ -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+
+  <!-- ══ Views ══ -->
+  <script src="js/views/auth.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/marketplace.js"></script>
+  <script src="js/views/capacity.js"></script>
+  <script src="js/views/expertise.js"></script>
+  <script src="js/views/orders.js"></script>
+  <script src="js/views/listings.js"></script>
+  <script src="js/views/messages.js"></script>
+  <script src="js/views/postForms.js"></script>
+
+  <!-- ══ Router + Bootstrap ══ -->
+  <script src="js/router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

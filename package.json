@@ -1,0 +1,29 @@
+{
+  "name": "industrialflex",
+  "version": "1.0.0",
+  "description": "Marketplace B2B industrielle — Supabase + Stripe Connect",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve . -p 3000",
+    "env": "node scripts/gen-env.js",
+    "db:reset": "supabase db reset",
+    "db:migrate": "supabase db push",
+    "db:studio": "supabase studio",
+    "functions:dev": "supabase functions serve",
+    "functions:deploy": "supabase functions deploy",
+    "stripe:listen": "stripe listen --forward-to localhost:54321/functions/v1/stripe-webhook",
+    "setup": "npm run db:migrate && npm run functions:deploy",
+    "test:webhooks": "stripe trigger payment_intent.succeeded",
+    "supabase:push": "supabase db push",
+    "supabase:reset": "supabase db reset --linked",
+    "supabase:deploy:functions": "supabase functions deploy stripe-webhook create-payment-intent create-connect-account release-payment"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "stripe": "^14.0.0"
+  },
+  "devDependencies": {
+    "supabase": "^1.136.0",
+    "serve": "^14.2.0"
+  }
+}

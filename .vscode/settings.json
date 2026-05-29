@@ -1,0 +1,18 @@
+{
+  // Active Deno pour obtenir le typage Deno et la résolution des imports URL/import maps
+  "deno.enable": true,
+  "deno.unstable": true,
+
+  // Limiter Deno au répertoire des Edge Functions
+  "deno.enablePaths": [
+    "supabase/functions"
+  ],
+
+  // Utiliser la configuration Deno (imports + libs) située dans supabase/functions
+  "deno.config": "./supabase/functions/deno.json",
+
+  // Optionnel: éviter que TypeScript (mode Node) essaie d’analyser ces fichiers
+  "typescript.tsserver.exclude": [
+    "supabase/functions/**"
+  ]
+}

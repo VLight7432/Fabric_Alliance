@@ -1,0 +1,74 @@
+/* expertise.css — Module Mise en Relation Expertise */
+
+/* ── HERO EXPERTISE ── */
+.expertise-hero {
+  background: linear-gradient(135deg, var(--card) 0%, var(--card2) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  position: relative; overflow: hidden;
+}
+.expertise-hero::before {
+  content: '🔬';
+  position: absolute; right: 100px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 110px; opacity: 0.05; pointer-events: none;
+}
+.expertise-hero h2 { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+.expertise-hero h2 span { color: var(--purple); }
+.expertise-hero p { font-size: 13px; color: var(--text2); line-height: 1.6; max-width: 480px; }
+
+/* ── EXPERT CARD ── */
+.expert-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  cursor: pointer; transition: all .2s;
+}
+.expert-card:hover { border-color: var(--purple); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(139,92,246,0.1); }
+.expert-card-top { padding: 18px; display: flex; gap: 14px; align-items: flex-start; border-bottom: 1px solid var(--border); }
+.expert-card-body { padding: 14px 18px; }
+.expert-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.expert-title { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.expert-desc { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+.expert-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.expert-tag { padding: 3px 10px; background: var(--purple-soft); border: 1px solid rgba(139,92,246,0.25); border-radius: 4px; font-size: 10px; color: var(--purple); font-family: var(--font-mono); }
+.expert-card-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid var(--border); background: var(--card2); }
+.expert-rate { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--orange); }
+.expert-rate span { font-size: 10px; color: var(--text3); font-weight: 400; font-family: var(--font-mono); }
+.expert-avail { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); }
+.expert-avail.busy { color: var(--orange); }
+
+/* ── EXPERT DETAIL ── */
+.expert-detail-layout { display: grid; grid-template-columns: 1fr 300px; gap: 22px; }
+.expert-profile-header { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 22px; }
+.expert-profile-info h1 { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 5px; }
+.expert-profile-info .subtitle { font-size: 14px; color: var(--text2); margin-bottom: 10px; }
+.stat-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat-chip { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--card2); border: 1px solid var(--border); border-radius: 6px; font-size: 11px; font-family: var(--font-mono); color: var(--text2); }
+.stat-chip strong { color: var(--text); font-family: var(--font-display); font-size: 13px; }
+.skill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.skill-pill { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-family: var(--font-mono); }
+.skill-pill.primary { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(139,92,246,.3); }
+.skill-pill.secondary { background: var(--card2); color: var(--text2); border: 1px solid var(--border); }
+.review-item { padding: 14px; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; }
+.review-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.review-author { font-size: 13px; font-weight: 600; }
+.review-date { font-size: 10px; color: var(--text3); font-family: var(--font-mono); }
+.review-text { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.contact-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: sticky; top: calc(var(--topnav-h) + 16px); }
+.contact-price { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--orange); margin-bottom: 4px; }
+.contact-price span { font-size: 12px; color: var(--text3); font-weight: 400; font-family: var(--font-mono); }
+
+/* ── MISSION REQUEST CARD ── */
+.mission-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: all .2s; }
+.mission-card:hover { border-color: var(--purple); transform: translateY(-1px); }
+.mission-card-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+.mission-card-meta { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
+.mission-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.mission-footer { display: flex; align-items: center; justify-content: space-between; }
+.mission-budget { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--orange); }
+.mission-deadline { font-family: var(--font-mono); font-size: 10px; color: var(--text3); }
+
+@media(max-width:900px){.expert-detail-layout{grid-template-columns:1fr}}

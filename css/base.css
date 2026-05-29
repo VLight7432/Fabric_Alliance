@@ -1,0 +1,79 @@
+/* ═══════════════════════════════════════════
+   base.css — Variables, reset, typography
+═══════════════════════════════════════════ */
+
+:root {
+  /* Colors */
+  --navy:        #0b1220;
+  --navy2:       #111c2e;
+  --navy3:       #182340;
+  --card:        #1a2740;
+  --card2:       #1f2f4a;
+  --card3:       #243558;
+  --orange:      #f59e0b;
+  --orange2:     #d97706;
+  --orange-soft: rgba(245, 158, 11, 0.12);
+  --orange-border: rgba(245, 158, 11, 0.25);
+  --teal:        #0ea5c8;
+  --teal-soft:   rgba(14, 165, 200, 0.12);
+  --green:       #10b981;
+  --green-soft:  rgba(16, 185, 129, 0.12);
+  --purple:      #8b5cf6;
+  --purple-soft: rgba(139, 92, 246, 0.12);
+  --red:         #ef4444;
+  --red-soft:    rgba(239, 68, 68, 0.12);
+  --text:        #e8edf5;
+  --text2:       #94a3b8;
+  --text3:       #5a6a82;
+  --border:      rgba(255, 255, 255, 0.07);
+  --border2:     rgba(255, 255, 255, 0.12);
+
+  /* Typography */
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'IBM Plex Sans', sans-serif;
+  --font-mono:    'IBM Plex Mono', monospace;
+
+  /* Spacing */
+  --radius:   10px;
+  --radius-lg: 14px;
+  --sidebar-w: 220px;
+  --topnav-h:  54px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* RESET */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--navy); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.5; }
+button { font-family: var(--font-body); cursor: pointer; }
+input, textarea, select { font-family: var(--font-body); }
+a { text-decoration: none; }
+img { max-width: 100%; }
+table { border-collapse: collapse; width: 100%; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 3px; }
+
+/* TYPOGRAPHY UTILITIES */
+.font-display { font-family: var(--font-display); }
+.font-mono    { font-family: var(--font-mono); }
+.text-orange  { color: var(--orange); }
+.text-muted   { color: var(--text2); }
+.text-dim     { color: var(--text3); }
+.text-green   { color: var(--green); }
+.text-teal    { color: var(--teal); }
+.text-red     { color: var(--red); }
+.text-purple  { color: var(--purple); }
+.bold         { font-weight: 600; }
+
+/* LABEL MONO */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+}
