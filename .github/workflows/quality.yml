@@ -26,7 +26,15 @@ jobs:
       - run: npx supabase start
       - run: npm run test:db
       - run: npm audit --omit=dev
-      - run: npm run test:webhook:signature
+      - name: Test deployed webhook
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.STRIPE_WEBHOOK_SECRET != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+        run: npm run test:webhook:signature
+      - name: Report skipped deployed webhook test
+        if: ${{ secrets.SUPABASE_URL == '' || secrets.STRIPE_WEBHOOK_SECRET == '' }}
+        run: echo "::warning::Deployed webhook test skipped; configure SUPABASE_URL and STRIPE_WEBHOOK_SECRET repository secrets."
       - run: npx serve . -p 50906 > /tmp/industrialflex-smoke.log 2>&1 &
       - run: sleep 2 && npm run test:smoke
       - run: npx playwright install --with-deps chromium
