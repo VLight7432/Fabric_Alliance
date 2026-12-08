@@ -66,7 +66,6 @@ serve(async (req) => {
         business_profile: {
           name: profile?.company || `${profile?.first_name} ${profile?.last_name}`,
           product_description: "Fournisseur industriel B2B sur Fabric'alliance",
-          mcc: "7389", // Services aux entreprises
         },
         metadata: { supabase_user_id: user.id },
       });
