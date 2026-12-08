@@ -19,6 +19,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:syntax
+      - uses: denoland/setup-deno@v1
+        with:
+          deno-version: v2.x
       - run: npm run test:edge
       - run: npx supabase start
       - run: npm run test:db

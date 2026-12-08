@@ -57,8 +57,8 @@ Dans **Supabase Dashboard → Settings → API** :
 
 ```
 SUPABASE_URL          = https://xxx.supabase.co
-SUPABASE_ANON_KEY     = eyJ...         ← clé publique (ok côté client)
-SUPABASE_SERVICE_ROLE = eyJ...         ← clé secrète (Edge Functions ONLY)
+SUPABASE_ANON_KEY     = replace_with_supabase_anon_key         ← clé publique (ok côté client)
+SUPABASE_SERVICE_ROLE = replace_with_supabase_service_role_key ← clé secrète (Edge Functions ONLY)
 ```
 
 ### Configurer l'authentification
@@ -77,8 +77,8 @@ Personnaliser les emails de confirmation avec le branding Fabric'alliance.
 
 ```bash
 # Configurer les secrets (une seule fois)
-supabase secrets set STRIPE_SECRET_KEY=sk_test_...
-supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...
+supabase secrets set STRIPE_SECRET_KEY=replace_with_stripe_secret_key
+supabase secrets set STRIPE_WEBHOOK_SECRET=replace_with_stripe_webhook_secret
 
 # Déployer toutes les fonctions
 supabase functions deploy stripe-webhook
@@ -104,8 +104,8 @@ supabase functions list
 **Stripe Dashboard → Developers → API keys :**
 
 ```
-STRIPE_PUBLISHABLE_KEY = pk_test_51...   ← côté client uniquement
-STRIPE_SECRET_KEY      = sk_test_51...   ← JAMAIS côté client
+STRIPE_PUBLISHABLE_KEY = replace_with_stripe_publishable_key   ← côté client uniquement
+STRIPE_SECRET_KEY      = replace_with_stripe_secret_key         ← JAMAIS côté client
 ```
 
 ### Configurer le webhook
@@ -115,8 +115,8 @@ STRIPE_SECRET_KEY      = sk_test_51...   ← JAMAIS côté client
 stripe listen --forward-to localhost:54321/functions/v1/stripe-webhook
 
 # Le CLI affiche :
-# > Ready! Your webhook signing secret is whsec_xxx
-# → Copier whsec_xxx dans .env comme STRIPE_WEBHOOK_SECRET
+# > Ready! Your webhook signing secret is returned by the CLI
+# → Copier cette valeur dans .env comme STRIPE_WEBHOOK_SECRET
 ```
 
 **En production**, créer le webhook dans **Stripe Dashboard → Webhooks → Add endpoint :**
@@ -137,8 +137,8 @@ URL : https://YOUR_PROJECT.supabase.co/functions/v1/stripe-webhook
 
 | Produit | Prix | ID à copier |
 |---------|------|-------------|
-| Fabric'alliance Pro | 299€/mois | `price_xxx` → `STRIPE_PRICE_PRO` |
-| Fabric'alliance Enterprise | 999€/mois | `price_xxx` → `STRIPE_PRICE_ENTERPRISE` |
+| Fabric'alliance Pro | 299€/mois | `replace_with_stripe_price_pro` → `STRIPE_PRICE_PRO` |
+| Fabric'alliance Enterprise | 999€/mois | `replace_with_stripe_price_enterprise` → `STRIPE_PRICE_ENTERPRISE` |
 
 ---
 
@@ -154,15 +154,15 @@ nano .env
 
 ```env
 SUPABASE_URL=https://votre-projet.supabase.co
-SUPABASE_ANON_KEY=eyJ...
-SUPABASE_SERVICE_ROLE_KEY=eyJ...
+SUPABASE_ANON_KEY=replace_with_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=replace_with_supabase_service_role_key
 
-STRIPE_PUBLISHABLE_KEY=pk_test_51...
-STRIPE_SECRET_KEY=sk_test_51...
-STRIPE_WEBHOOK_SECRET=whsec_...
-STRIPE_PLATFORM_ACCOUNT_ID=acct_...
-STRIPE_PRICE_PRO=price_...
-STRIPE_PRICE_ENTERPRISE=price_...
+STRIPE_PUBLISHABLE_KEY=replace_with_stripe_publishable_key
+STRIPE_SECRET_KEY=replace_with_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=replace_with_stripe_webhook_secret
+STRIPE_PLATFORM_ACCOUNT_ID=replace_with_stripe_platform_account_id
+STRIPE_PRICE_PRO=replace_with_stripe_price_pro
+STRIPE_PRICE_ENTERPRISE=replace_with_stripe_price_enterprise
 ```
 
 **Mettre à jour `js/env.js`** (clés publiques seulement) :
@@ -170,8 +170,8 @@ STRIPE_PRICE_ENTERPRISE=price_...
 ```javascript
 window.ENV = {
   SUPABASE_URL:           "https://votre-projet.supabase.co",
-  SUPABASE_ANON_KEY:      "eyJ...",
-  STRIPE_PUBLISHABLE_KEY: "pk_test_51...",
+  SUPABASE_ANON_KEY:      "replace_with_supabase_anon_key",
+  STRIPE_PUBLISHABLE_KEY: "replace_with_stripe_publishable_key",
 };
 ```
 

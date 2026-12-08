@@ -1,0 +1,7 @@
+title = "IndustrialFlex gitleaks configuration"
+
+[allowlist]
+description = "Public browser configuration contains publishable Supabase and Stripe keys."
+paths = [
+  '''^js/env\.js$'''
+]
