@@ -1,0 +1,30 @@
+name: Operations smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate monitoring target
+        env:
+          SMOKE_URL: ${{ secrets.INDUSTRIALFLEX_SMOKE_URL }}
+        run: |
+          test -n "$SMOKE_URL" || {
+            echo "::error::INDUSTRIALFLEX_SMOKE_URL is not configured"
+            exit 1
+          }
+      - name: Run application smoke check
+        env:
+          SMOKE_URL: ${{ secrets.INDUSTRIALFLEX_SMOKE_URL }}
+        run: node scripts/smoke.js

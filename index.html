@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IndustrialFlex — Marketplace B2B Industrielle</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://js.stripe.com; script-src-attr 'none'; connect-src 'self' https: wss:; style-src 'self'; font-src 'self' data:; img-src 'self' data: blob: https:; frame-src https://js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>Fabric'alliance — Marketplace B2B Industrielle</title>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="css/layout.css" />
@@ -13,6 +12,12 @@
   <link rel="stylesheet" href="css/marketplace.css" />
   <link rel="stylesheet" href="css/capacity.css" />
   <link rel="stylesheet" href="css/expertise.css" />
+  <link rel="stylesheet" href="css/messages.css" />
+  <link rel="stylesheet" href="css/payment.css" />
+  <link rel="stylesheet" href="css/listings.css" />
+  <link rel="stylesheet" href="css/settings.css" />
+  <link rel="stylesheet" href="css/workflow.css" />
+  <link rel="stylesheet" href="css/commercial.css" />
 </head>
 <body>
   <div id="app">
@@ -34,25 +39,42 @@
           <div id="view-capacity"      class="view"></div>
           <div id="view-expertise"     class="view"></div>
           <div id="view-orders"        class="view"></div>
+          <div id="view-invoices"      class="view"></div>
           <div id="view-listings"      class="view"></div>
           <div id="view-post-listing"  class="view"></div>
           <div id="view-post-capacity" class="view"></div>
           <div id="view-post-need"     class="view"></div>
           <div id="view-post-expert"   class="view"></div>
+          <div id="view-post-mission"  class="view"></div>
           <div id="view-expert-detail" class="view"></div>
           <div id="view-capacity-detail" class="view"></div>
           <div id="view-messages"      class="view"></div>
+          <div id="view-workflow"     class="view"></div>
+          <div id="view-commercial"  class="view"></div>
+          <div id="view-notifications" class="view"></div>
+          <div id="view-settings"      class="view"></div>
+          <div id="view-payment-success" class="view"></div>
+          <div id="view-payment-cancel" class="view"></div>
         </main>
       </div>
     </div>
 
     <!-- ══════════════ MODALS ══════════════ -->
-    <div id="modal-order"   class="modal-overlay"></div>
-    <div id="modal-contact" class="modal-overlay"></div>
-    <div id="modal-match"   class="modal-overlay"></div>
+    <div id="modal-order"   class="modal-overlay" role="dialog" aria-modal="true" aria-label="Détails de la commande"></div>
+    <div id="modal-contact" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Détails du contact"></div>
+    <div id="modal-match"   class="modal-overlay" role="dialog" aria-modal="true" aria-label="Correspondance industrielle"></div>
 
     <!-- TOAST -->
-    <div id="toast" class="toast"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <aside id="privacy-consent" class="privacy-consent" role="dialog" aria-labelledby="privacy-consent-title" aria-describedby="privacy-consent-copy" hidden>
+      <strong id="privacy-consent-title">Confidentialité</strong>
+      <p id="privacy-consent-copy">Les données nécessaires au fonctionnement du compte sont conservées. Aucun suivi publicitaire n’est activé.</p>
+      <div class="privacy-consent-actions">
+        <button class="btn btn-ghost btn-sm" data-consent-action="decline">Continuer sans optionnelle</button>
+        <button class="btn btn-primary btn-sm" data-consent-action="accept">J’accepte</button>
+      </div>
+    </aside>
 
   </div>
 
@@ -71,6 +93,9 @@
   <!-- ══ Data mock + Utils ══ -->
   <script src="js/data.js"></script>
   <script src="js/utils.js"></script>
+  <script src="js/capacity-feasibility.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/quality-frameworks.js"></script>
 
   <!-- ══ Views ══ -->
   <script src="js/views/auth.js"></script>
@@ -79,10 +104,15 @@
   <script src="js/views/capacity.js"></script>
   <script src="js/views/expertise.js"></script>
   <script src="js/views/orders.js"></script>
+  <script src="js/views/invoices.js"></script>
   <script src="js/views/listings.js"></script>
   <script src="js/views/messages.js"></script>
+  <script src="js/views/workflow.js"></script>
+  <script src="js/views/commercial.js"></script>
+  <script src="js/views/notifications.js"></script>
+  <script src="js/views/settings.js"></script>
+  <script src="js/views/payment.js"></script>
   <script src="js/views/postForms.js"></script>
-
   <!-- ══ Router + Bootstrap ══ -->
   <script src="js/router.js"></script>
   <script src="js/app.js"></script>

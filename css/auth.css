@@ -1,27 +1,54 @@
 /* auth.css */
 .auth-page { min-height:100vh; display:none; background:var(--navy); position:relative; overflow:hidden; }
 .auth-page.active { display:flex; }
-.auth-bg { position:absolute;inset:0;background:radial-gradient(ellipse 800px 600px at 65% 50%,rgba(15,40,80,.8) 0%,transparent 70%),radial-gradient(ellipse 400px 400px at 15% 85%,rgba(245,158,11,.06) 0%,transparent 60%);pointer-events:none; }
-.auth-grid { position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.35;pointer-events:none; }
+.auth-bg { position:absolute;inset:0;background:linear-gradient(135deg,rgba(241,90,42,.08),transparent 45%);pointer-events:none; }
+.auth-grid { position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.45;pointer-events:none; }
 .auth-left { flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px 80px;position:relative;z-index:1; }
-.auth-left .tagline { font-family:var(--font-display);font-weight:800;font-size:clamp(28px,4vw,48px);line-height:1.1;letter-spacing:-1.5px;margin-bottom:18px; }
+.auth-left .tagline { font-family:var(--font-display);font-weight:600;font-size:clamp(28px,4vw,44px);line-height:1.18;letter-spacing:-1.5px;margin-bottom:18px; }
 .auth-left .tagline span { color:var(--orange); }
 .auth-left .sub { font-size:14px;color:var(--text2);line-height:1.7;max-width:420px;margin-bottom:36px; }
 .auth-stats { display:flex;gap:32px; }
 .auth-stat-val { font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--orange); }
 .auth-stat-lbl { font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.5px; }
-.auth-right { width:440px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:40px;position:relative;z-index:1;background:rgba(17,28,46,.65);backdrop-filter:blur(20px);border-left:1px solid var(--border); }
+.auth-right { width:440px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:40px;position:relative;z-index:1;background:var(--card);backdrop-filter:blur(20px);border-left:1px solid var(--border); }
 .auth-card { width:100%;max-width:360px; }
 .auth-card h2 { font-family:var(--font-display);font-size:21px;font-weight:700;margin-bottom:5px; }
 .auth-card .auth-sub { font-size:13px;color:var(--text2);margin-bottom:24px; }
-.role-toggle { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px; }
-.role-btn { padding:14px;border-radius:8px;border:1.5px solid var(--border2);background:var(--card);cursor:pointer;text-align:center;transition:all .15s; }
+.role-toggle { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px; }
+.role-btn { padding:14px;border-radius:0;border:1.5px solid var(--border2);background:var(--card);cursor:pointer;text-align:center;transition:all .15s; }
 .role-btn:hover,.role-btn.selected { border-color:var(--orange);background:var(--orange-soft); }
 .role-btn .role-icon { font-size:22px;margin-bottom:5px; }
 .role-btn .role-name { font-family:var(--font-display);font-size:13px;font-weight:600; }
-.role-btn .role-desc { font-size:10px;color:var(--text3);margin-top:2px; }
-.auth-switch { text-align:center;margin-top:14px;font-size:12px;color:var(--text3); }
-.auth-switch a { color:var(--orange);cursor:pointer; }
+.role-btn .role-desc { font-size:10px;color:var(--text2);margin-top:2px; }
+.auth-switch { text-align:center;margin-top:14px;font-size:12px;color:var(--text2); }
+.auth-switch a { color:var(--orange2);cursor:pointer;text-decoration:underline; }
 .auth-switch a:hover { text-decoration:underline; }
-.demo-hint { margin-top:14px;padding:10px;background:var(--orange-soft);border-radius:6px;font-size:11px;color:var(--text2);text-align:center;font-family:var(--font-mono); }
+.demo-hint { margin-top:14px;padding:10px;background:var(--orange-soft);border-radius:0;font-size:11px;color:var(--text2);text-align:center;font-family:var(--font-mono); }
 @media(max-width:900px){.auth-left{display:none}.auth-right{width:100%}}
+.auth-logo-spaced {
+  margin-bottom: 48px;
+}
+
+.auth-secondary-action {
+  margin-top: 10px;
+}
+
+.register-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.register-benefit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.register-benefit-mark {
+  color: var(--green);
+  font-size: 16px;
+}

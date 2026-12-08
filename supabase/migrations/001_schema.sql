@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════
--- IndustrialFlex — Supabase Schema
+-- Fabric'alliance — Supabase Schema
 -- Migration 001 — Schéma complet
 -- ═══════════════════════════════════════════════════════
 

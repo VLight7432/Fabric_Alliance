@@ -1,0 +1,105 @@
+.workflow-timeline-panel,
+.workflow-proof-layout,
+.workflow-next-action,
+.iso-controls-panel,
+.workflow-comparison,
+.workflow-order-summary,
+.workflow-qualification {
+  margin-top: 18px;
+}
+
+.workflow-timeline-panel { overflow: auto; }
+.workflow-timeline { display: flex; min-width: 820px; align-items: flex-start; }
+.workflow-stage { flex: 1; text-align: center; position: relative; }
+.workflow-stage-line {
+  position: absolute; top: 15px; left: 50%; width: 100%; height: 2px;
+  background: var(--border);
+}
+.workflow-stage-marker {
+  position: relative; margin: 0 auto 8px; width: 30px; height: 30px;
+  border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+}
+.workflow-stage-marker.is-complete { background: var(--green); color: #fff; }
+.workflow-stage-marker.is-pending { background: var(--card3); color: var(--text3); }
+.workflow-events-item {
+  border-left: 2px solid var(--teal); padding: 4px 0 7px 10px; margin-bottom: 6px;
+}
+.workflow-event-label { font-size: 12px; }
+.workflow-event-meta { font-size: 11px; color: var(--text3); }
+.workflow-next-action-copy { font-size: 13px; color: var(--text2); margin-bottom: 14px; }
+.workflow-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.workflow-requirement-head { display: flex; align-items: center; gap: 7px; }
+.workflow-requirement-label { font-size: 12px; }
+.workflow-requirement-detail { font-size: 11px; color: var(--text3); margin-top: 5px; }
+.workflow-sub-action { margin-top: 14px; }
+.workflow-info-spaced { margin-top: 14px; }
+.workflow-case-switcher { margin-bottom: 18px; }
+.workflow-case-list,
+.workflow-order-actions,
+.workflow-required-documents,
+.workflow-qualification-badges {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.workflow-order-actions,
+.workflow-qualification-badges { margin-top: 14px; }
+.workflow-decision-info { margin-top: 12px; }
+.workflow-empty { padding: 18px; }
+.workflow-detail-value { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.workflow-evidence-card { padding: 12px; }
+.workflow-evidence-value { font-size: 12px; font-weight: 600; margin: 7px 0; }
+.workflow-qualification-label { margin: 12px 0 7px; }
+.workflow-required-documents { gap: 6px; }
+.workflow-qualification-badges { gap: 6px; margin-top: 12px; }
+.workflow-document-upload {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--surface-soft);
+  border: 1px dashed var(--border2);
+  border-radius: var(--radius);
+}
+.workflow-document-upload strong,
+.workflow-document-upload span {
+  display: block;
+}
+.workflow-document-upload strong { font-size: 13px; }
+.workflow-document-upload span { margin-top: 3px; color: var(--text3); font-size: 11px; }
+.workflow-document-upload-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workflow-document-upload-controls .input { min-width: 190px; }
+.workflow-document-picker { position: relative; overflow: hidden; }
+.workflow-document-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.workflow-upload-note { margin-top: 18px; }
+.workflow-upload-note span { display: block; margin-top: 3px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 700px) {
+  .workflow-document-upload,
+  .workflow-document-upload-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .workflow-document-upload-controls .input { min-width: 0; }
+  .workflow-document-picker { width: 100%; }
+}

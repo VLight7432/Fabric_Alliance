@@ -19,6 +19,17 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+const appUrl = Deno.env.get("APP_URL") || "";
+
+function validateRedirect(value: unknown): string {
+  if (typeof value !== "string" || !value) throw new Error("URL de redirection requise");
+  if (!appUrl) throw new Error("APP_URL Stripe non configurée");
+  const target = new URL(value);
+  if (target.origin !== new URL(appUrl).origin) {
+    throw new Error("URL de redirection non autorisée");
+  }
+  return target.toString();
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -29,6 +40,8 @@ serve(async (req) => {
     if (authError || !user) return new Response("Non autorisé", { status: 401 });
 
     const { return_url, refresh_url } = await req.json();
+    const returnUrl = validateRedirect(return_url);
+    const refreshUrl = validateRedirect(refresh_url);
 
     // Récupérer le profil du fournisseur
     const { data: profile } = await supabase
@@ -52,21 +65,25 @@ serve(async (req) => {
         },
         business_profile: {
           name: profile?.company || `${profile?.first_name} ${profile?.last_name}`,
-          product_description: "Fournisseur industriel B2B sur IndustrialFlex",
+          product_description: "Fournisseur industriel B2B sur Fabric'alliance",
           mcc: "7389", // Services aux entreprises
         },
         metadata: { supabase_user_id: user.id },
       });
 
       accountId = account.id;
-      await supabase.from("profiles").update({ stripe_account_id: accountId }).eq("id", user.id);
+      const { error: profileUpdateError } = await supabase
+        .from("profiles")
+        .update({ stripe_account_id: accountId })
+        .eq("id", user.id);
+      if (profileUpdateError) throw profileUpdateError;
     }
 
     // Générer le lien d'onboarding
     const accountLink = await stripe.accountLinks.create({
       account: accountId,
-      refresh_url,
-      return_url,
+      refresh_url: refreshUrl,
+      return_url: returnUrl,
       type: "account_onboarding",
       collect: "eventually_due",
     });
@@ -78,7 +95,8 @@ serve(async (req) => {
 
   } catch (err) {
     console.error(err);
-    return new Response(JSON.stringify({ error: err.message }), {
+    const message = err instanceof Error ? err.message : String(err);
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -1,0 +1,83 @@
+.commercial-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.commercial-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+  color: var(--text2);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.commercial-step:hover,
+.commercial-step.active {
+  color: var(--text);
+  border-color: var(--orange-border);
+  background: var(--orange-soft);
+}
+.commercial-step-number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  color: var(--orange);
+  background: var(--card2);
+  border-radius: 9px;
+  font: 11px var(--font-mono);
+}
+.commercial-step strong,
+.commercial-step small { display: block; }
+.commercial-step strong { font-size: 12px; }
+.commercial-step small { margin-top: 2px; color: var(--text3); font-size: 10px; }
+.commercial-form-panel {
+  max-width: 860px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--orange);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.commercial-form-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.commercial-form-head h2 { margin-top: 5px; font-size: 20px; }
+.commercial-form-head p { margin-top: 4px; color: var(--text2); font-size: 13px; }
+.commercial-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.commercial-form-actions span { color: var(--text3); font-size: 11px; }
+.commercial-invoice-summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 18px;
+  max-width: 430px;
+  margin: 8px 0 22px;
+  padding: 16px;
+  background: var(--surface-soft);
+  border-radius: var(--radius);
+}
+.commercial-invoice-summary span { color: var(--text3); font-size: 12px; }
+.commercial-invoice-summary strong { font-size: 12px; }
+@media (max-width: 760px) {
+  .commercial-stepper { grid-template-columns: 1fr 1fr; }
+  .commercial-form-head,
+  .commercial-form-actions { align-items: stretch; flex-direction: column; }
+  .commercial-form-actions .btn { width: 100%; }
+}

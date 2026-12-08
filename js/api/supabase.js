@@ -3,20 +3,81 @@
 // ─── Chargement du SDK (CDN pour le MVP, npm install @supabase/supabase-js en prod)
 // <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
-const { createClient } = supabase; // global depuis le CDN
+const supabaseSdk = window.supabase;
+const createClient = supabaseSdk?.createClient;
 
 // ── Initialisation du client ──────────────────────────────────
 const SUPABASE_URL = window.ENV?.SUPABASE_URL || "https://YOUR_PROJECT.supabase.co";
 const SUPABASE_ANON_KEY = window.ENV?.SUPABASE_ANON_KEY || "YOUR_ANON_KEY";
+const SUPABASE_CONFIGURED = typeof createClient === "function"
+  && !SUPABASE_URL.includes("YOUR_PROJECT")
+  && !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY");
 
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
+const missingSdkError = () => new Error(
+  "Le SDK Supabase est indisponible. Le mode démo reste disponible, mais la connexion distante est désactivée.",
+);
+
+const sb = SUPABASE_CONFIGURED
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+    realtime: { params: { eventsPerSecond: 10 } },
+  })
+  : {
+    auth: {
+      async getSession() {
+        return { data: { session: null }, error: null };
+      },
+      async signUp() {
+        return { data: null, error: missingSdkError() };
+      },
+      async signInWithPassword() {
+        return { data: null, error: missingSdkError() };
+      },
+      async signInWithOAuth() {
+        return { data: null, error: missingSdkError() };
+      },
+      async signOut() {
+        return { error: null };
+      },
+      onAuthStateChange() {
+        return { data: { subscription: { unsubscribe() {} } } };
+      },
+    },
+    from() {
+      throw missingSdkError();
+    },
+    functions: {
+      async invoke() {
+        return { data: null, error: missingSdkError() };
+      },
+    },
+    channel() {
+      throw missingSdkError();
+    },
+    removeChannel() {},
+  };
+
+const SupabaseConfig = {
+  isConfigured() {
+    return SUPABASE_CONFIGURED;
   },
-  realtime: { params: { eventsPerSecond: 10 } },
-});
+
+  logError(operation, error, context = {}) {
+    if (typeof Utils !== "undefined" && typeof Utils.log === "function") {
+      Utils.log("error", `supabase.${operation}`, {
+        message: error?.message || String(error),
+        code: error?.code || null,
+        ...context,
+      });
+    } else {
+      console.error(`[Supabase] ${operation}`, error);
+    }
+  },
+};
 
 // ═══════════════════════════════════════════════
 // AUTH MODULE
@@ -24,24 +85,18 @@ const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 
 const Auth = {
   // Inscription
-  async signUp(email, password, role, { firstName, lastName, company } = {}) {
+  async signUp(email, password, { firstName, lastName, company, role = "buyer" } = {}) {
+    const initialRole = ["buyer", "supplier", "expert"].includes(role) ? role : "buyer";
     const { data, error } = await sb.auth.signUp({
       email,
       password,
       options: {
-        data: { role, first_name: firstName, last_name: lastName, company },
+        data: { first_name: firstName, last_name: lastName, company, role: initialRole },
       },
     });
-    if (error) throw error;
-
-    // Mettre à jour le profil avec les infos supplémentaires
-    if (data.user) {
-      await sb.from("profiles").update({
-        role,
-        first_name: firstName,
-        last_name: lastName,
-        company,
-      }).eq("id", data.user.id);
+    if (error) {
+      SupabaseConfig.logError("auth.sign_up", error);
+      throw error;
     }
 
     return data;
@@ -50,7 +105,10 @@ const Auth = {
   // Connexion
   async signIn(email, password) {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    if (error) {
+      SupabaseConfig.logError("auth.sign_in", error);
+      throw error;
+    }
     return data;
   },
 
@@ -60,13 +118,21 @@ const Auth = {
       provider: "linkedin_oidc",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
-    if (error) throw error;
+    if (error) {
+      SupabaseConfig.logError("auth.oauth", error);
+      throw error;
+    }
   },
 
   // Déconnexion
   async signOut() {
     const { error } = await sb.auth.signOut();
-    if (error) throw error;
+    if (error) {
+      SupabaseConfig.logError("auth.sign_out", error);
+      throw error;
+    }
+    if (typeof Realtime !== "undefined") Realtime.unsubscribeAll();
+    if (typeof NotificationsView !== "undefined") NotificationsView.realtimeUserId = null;
   },
 
   // Session courante
@@ -84,7 +150,13 @@ const Auth = {
 
   // Observer les changements d'auth
   onAuthStateChange(callback) {
-    return sb.auth.onAuthStateChange(callback);
+    return sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        Realtime.unsubscribeAll();
+        if (typeof NotificationsView !== "undefined") NotificationsView.realtimeUserId = null;
+      }
+      callback(event, session);
+    });
   },
 };
 
@@ -127,6 +199,45 @@ const Realtime = {
     return channel;
   },
 
+  subscribeToIndustrialCase(caseId, callback) {
+    const channel = sb
+      .channel(`industrial-case:${caseId}`)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "industrial_cases",
+        filter: `id=eq.${caseId}`,
+      }, callback)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "case_events",
+        filter: `case_id=eq.${caseId}`,
+      }, callback)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "case_proposals",
+        filter: `case_id=eq.${caseId}`,
+      }, callback)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "quality_inspections",
+        filter: `case_id=eq.${caseId}`,
+      }, callback)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "nonconformities",
+        filter: `case_id=eq.${caseId}`,
+      }, callback)
+      .subscribe();
+
+    this.channels[`case_${caseId}`] = channel;
+    return channel;
+  },
+
   // Messages en temps réel
   subscribeToMessages(conversationId, callback) {
     const channel = sb
@@ -140,6 +251,27 @@ const Realtime = {
       .subscribe();
 
     this.channels[`conv_${conversationId}`] = channel;
+    return channel;
+  },
+
+  subscribeToInvoices(userId, callback) {
+    const channel = sb
+      .channel(`invoices:${userId}`)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "invoices",
+        filter: `buyer_id=eq.${userId}`,
+      }, (payload) => callback(payload))
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "invoices",
+        filter: `supplier_id=eq.${userId}`,
+      }, (payload) => callback(payload))
+      .subscribe();
+
+    this.channels[`invoices_${userId}`] = channel;
     return channel;
   },
 

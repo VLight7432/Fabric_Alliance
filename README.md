@@ -1,4 +1,4 @@
-# IndustrialFlex — MVP Plateforme B2B Industrielle
+# Fabric'alliance — MVP Plateforme B2B Industrielle
 
 ## 🚀 Lancement rapide
 
@@ -96,4 +96,4 @@ IBM Plex Sans → Corps de texte (body)
 
 ---
 
-*IndustrialFlex MVP — Janvier 2026 — v1.0*
+*Fabric'alliance MVP — Janvier 2026 — v1.0*

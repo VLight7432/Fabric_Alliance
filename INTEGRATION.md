@@ -1,4 +1,4 @@
-# IndustrialFlex — Guide d'intégration Supabase + Stripe Connect
+# Fabric'alliance — Guide d'intégration Supabase + Stripe Connect
 
 ## Architecture complète
 
@@ -71,7 +71,7 @@ SUPABASE_SERVICE_ROLE = eyJ...         ← clé secrète (Edge Functions ONLY)
 | LinkedIn | Activer → entrer Client ID + Secret de [LinkedIn Developers](https://developer.linkedin.com) |
 
 **Supabase Dashboard → Authentication → Email Templates :**
-Personnaliser les emails de confirmation avec le branding IndustrialFlex.
+Personnaliser les emails de confirmation avec le branding Fabric'alliance.
 
 ### Déployer les Edge Functions
 
@@ -137,8 +137,8 @@ URL : https://YOUR_PROJECT.supabase.co/functions/v1/stripe-webhook
 
 | Produit | Prix | ID à copier |
 |---------|------|-------------|
-| IndustrialFlex Pro | 299€/mois | `price_xxx` → `STRIPE_PRICE_PRO` |
-| IndustrialFlex Enterprise | 999€/mois | `price_xxx` → `STRIPE_PRICE_ENTERPRISE` |
+| Fabric'alliance Pro | 299€/mois | `price_xxx` → `STRIPE_PRICE_PRO` |
+| Fabric'alliance Enterprise | 999€/mois | `price_xxx` → `STRIPE_PRICE_ENTERPRISE` |
 
 ---
 
@@ -232,7 +232,7 @@ Webhook: payment_intent.succeeded
 ## ⑦ Onboarding fournisseur (Stripe Connect)
 
 ```
-Fournisseur s'inscrit sur IndustrialFlex
+Fournisseur s'inscrit sur Fabric'alliance
         │
         ▼
 Profil → Bannière "Activez votre compte"
@@ -314,4 +314,4 @@ netlify deploy --prod --dir .
 
 ---
 
-*IndustrialFlex — v1.1 avec Supabase + Stripe Connect*
+*Fabric'alliance — v1.1 avec Supabase + Stripe Connect*

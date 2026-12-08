@@ -1,0 +1,95 @@
+.conversation-list {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.message-conversation {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.message-conversation.is-selected {
+  background: var(--card2);
+}
+
+.message-conversation .avatar {
+  background: var(--card3);
+}
+
+.message-conversation-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.message-conversation-subject {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.message-conversation-preview {
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversation-thread {
+  display: flex;
+  flex-direction: column;
+  height: 60vh;
+}
+
+.conversation-thread-header {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.conversation-thread-context {
+  margin-top: 6px;
+}
+
+.conversation-thread-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+
+.message-bubble {
+  border-radius: 10px 10px 10px 0;
+  padding: 10px 14px;
+  max-width: 80%;
+  font-size: 13px;
+  color: var(--text2);
+  background: var(--card2);
+}
+
+.message-bubble.mine {
+  align-self: flex-end;
+  border-radius: 10px 10px 0 10px;
+  color: var(--text);
+  background: var(--orange-soft);
+}
+
+.message-composer {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.message-composer .form-control {
+  flex: 1;
+}

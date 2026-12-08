@@ -9,12 +9,13 @@
   margin-bottom: 24px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   position: relative; overflow: hidden;
+  border-left: 3px solid var(--teal);
 }
 .capacity-hero::before {
-  content: '⚙️';
+  content: 'CP';
   position: absolute; right: 120px; top: 50%;
   transform: translateY(-50%);
-  font-size: 120px; opacity: 0.04; pointer-events: none;
+  font-family: var(--font-mono); font-size: 120px; opacity: 0.04; pointer-events: none;
 }
 .capacity-hero h2 {
   font-family: var(--font-display); font-size: 20px;
@@ -23,6 +24,27 @@
 .capacity-hero h2 span { color: var(--teal); }
 .capacity-hero p { font-size: 13px; color: var(--text2); line-height: 1.6; max-width: 480px; }
 .capacity-hero-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.capacity-hero-actions { margin-top: 18px; flex-wrap: wrap; }
+.capacity-kpis { display: flex; gap: 16px; flex-shrink: 0; }
+.capacity-kpi {
+  text-align: center; padding: 16px 20px; border-radius: var(--radius);
+}
+.capacity-kpi-teal { background: var(--teal-soft); border: 1px solid rgba(14,165,200,.25); }
+.capacity-kpi-orange { background: var(--orange-soft); border: 1px solid var(--orange-border); }
+.capacity-kpi-value {
+  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+}
+.capacity-kpi-teal .capacity-kpi-value { color: var(--teal); }
+.capacity-kpi-orange .capacity-kpi-value { color: var(--orange); }
+.capacity-kpi-label { margin-top: 4px; }
+.capacity-filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.capacity-tab-count {
+  font-family: var(--font-mono); font-size: 10px; margin-left: 4px;
+}
+.capacity-tab-count-teal { color: var(--teal); }
+.capacity-tab-count-orange { color: var(--orange); }
+.capacity-tab-count-green { color: var(--green); }
+.capacity-info { margin-top: 18px; }
 
 /* ── CAPACITY CARD ── */
 .capacity-card {
@@ -30,7 +52,11 @@
   border-radius: var(--radius); overflow: hidden;
   cursor: pointer; transition: all .2s;
 }
-.capacity-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(14,165,200,0.1); }
+.capacity-card-body { min-height: 178px; }
+.capacity-card-header .badge { margin-left: auto; }
+.capacity-card-footer { gap: 12px; }
+.capacity-card-footer > div:last-child { min-width: 0; }
+.capacity-card:hover { border-color: var(--teal); transform:none; box-shadow:none; }
 .capacity-card-header {
   display: flex; align-items: center; gap: 14px;
   padding: 16px; border-bottom: 1px solid var(--border);
@@ -39,6 +65,52 @@
 .capacity-card-body { padding: 16px; }
 .capacity-card-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 3px; }
 .capacity-card-company { font-size: 11px; color: var(--text2); }
+.capacity-card-main { flex: 1; min-width: 0; }
+.capacity-materials { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.capacity-material-chip { font-size: 10px; padding: 3px 10px; }
+.capacity-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 11px; color: var(--text3); }
+.capacity-qualifications { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.capacity-description { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.capacity-price-action { display: flex; align-items: center; gap: 10px; }
+.capacity-price { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--orange); }
+.need-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.need-process { font-size: 11px; color: var(--text3); font-family: var(--font-mono); margin-top: 2px; }
+.need-summary { text-align: right; }
+.need-proposals { font-size: 10px; color: var(--text3); }
+.needs-publish { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.needs-group { margin-bottom: 20px; }
+.matching-info { margin-bottom: 20px; }
+.matching-list { display: flex; flex-direction: column; gap: 14px; }
+.feasibility-heading { margin-bottom: 6px; }
+.feasibility-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.feasibility-party { font-size: 11px; color: var(--text2); }
+.feasibility-status { margin-top: 8px; }
+.match-score.vertical { flex-direction: column; gap: 2px; }
+.capacity-detail-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.capacity-detail-context { margin-bottom: 6px; }
+.capacity-detail-title { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 6px; }
+.capacity-detail-company { font-size: 14px; color: var(--text2); }
+.capacity-detail-description { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 18px; }
+.capacity-material-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.capacity-availability-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 11px; font-family: var(--font-mono); color: var(--text3); }
+.capacity-availability-legend .free { color: var(--green); }
+.capacity-availability-legend .partial { color: var(--orange); }
+.capacity-availability-legend .busy { color: var(--red); }
+.capacity-rate-label { margin-bottom: 8px; }
+.capacity-rate-note { font-size: 12px; color: var(--text3); margin-bottom: 18px; }
+.capacity-availability-form { margin-top: 16px; }
+.capacity-commission { margin: 16px 0; }
+.capacity-detail-action { margin-top: 10px; }
+.capacity-trust { margin-top: 16px; }
+.need-specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.need-spec-value { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 4px; }
+.need-spec-value.budget { color: var(--orange); }
+.capacity-proposal-card { padding: 12px; margin-bottom: 8px; }
+.capacity-proposal-head { display: flex; justify-content: space-between; gap: 8px; }
+.capacity-proposal-meta { font-size: 12px; color: var(--text2); margin-top: 5px; }
+.capacity-proposal-reservations { color: var(--orange); }
+.capacity-proposal-documents { font-size: 11px; color: var(--text3); }
+.capacity-proposal-action { margin-top: 10px; }
 .capacity-spec-row {
   display: flex; flex-wrap: wrap; gap: 8px;
   margin-bottom: 12px;
@@ -69,7 +141,9 @@
   border-radius: var(--radius); padding: 18px;
   cursor: pointer; transition: all .2s;
 }
-.need-card:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(245,158,11,0.08); }
+.need-card { display: flex; flex-direction: column; min-height: 208px; }
+.need-card-footer { margin-top: auto; gap: 10px; }
+.need-card:hover { border-color: var(--orange); transform:none; box-shadow:none; }
 .need-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
 .need-card-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
 .need-card-company { font-size: 11px; color: var(--text2); }
@@ -77,6 +151,21 @@
 .need-card-footer { display: flex; align-items: center; justify-content: space-between; }
 .need-deadline { font-family: var(--font-mono); font-size: 10px; color: var(--text3); }
 .need-budget { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--orange); }
+
+.consultation-intro { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 18px; margin-bottom:18px; background:var(--teal-soft); border:1px solid rgba(14,165,200,.25); border-radius:var(--radius); }
+.consultation-intro h3 { font-family:var(--font-display); font-size:16px; margin-bottom:4px; }
+.consultation-intro p { font-size:12px; color:var(--text2); }
+.consultation-group { margin-bottom:20px; }
+.consultation-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.consultation-card { padding:16px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); }
+.consultation-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.consultation-card h3 { font-family:var(--font-display); font-size:14px; margin-top:5px; }
+.consultation-meta { display:flex; gap:8px; flex-wrap:wrap; font-size:10px; color:var(--text3); font-family:var(--font-mono); }
+.consultation-next { display:flex; flex-direction:column; gap:4px; margin:14px 0; padding:10px; background:var(--card2); border-radius:6px; font-size:12px; color:var(--text2); }
+.consultation-next strong { color:var(--text); font-size:10px; font-family:var(--font-mono); text-transform:uppercase; }
+.consultation-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.consultation-foot > div { display:flex; gap:6px; }
+@media(max-width:700px){.consultation-list{grid-template-columns:1fr}.consultation-intro{align-items:flex-start;flex-direction:column}}
 
 /* ── MATCH INDICATOR ── */
 .match-score {
@@ -105,3 +194,27 @@
 .avail-day.header { background: transparent; color: var(--text3); cursor: default; }
 
 @media(max-width:900px){.capacity-detail-layout{grid-template-columns:1fr}}
+
+.consultation-card { box-shadow:none; }
+.consultation-card:hover { border-color:var(--orange); }
+.consultation-next { border-radius:var(--radius); border-left:2px solid var(--orange); }
+
+.feasibility-card { display:grid; grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(260px,1.5fr); align-items:start; gap:18px; }
+.feasibility-card { border-left: 3px solid var(--teal); }
+.feasibility-card:has(.feasibility-fail) { border-left-color: var(--red); }
+.feasibility-result { display:flex; flex-direction:column; gap:8px; }
+.feasibility-fail { background:var(--red-soft); border-color:rgba(239,68,68,.3); }
+.feasibility-fail .score-val { color:var(--red); }
+.feasibility-criteria { display:flex; flex-wrap:wrap; gap:5px; }
+.feasibility-reasons { color:var(--text2); font-size:11px; line-height:1.5; }
+.feasibility-action { color:var(--orange); font-size:11px; font-family:var(--font-mono); }
+.prequalification-box { background:var(--card2); border:1px solid var(--border); padding:12px; margin:14px 0; }
+.prequalification-grid { display:grid; gap:8px; }
+.prequalification-item { padding:10px; border:1px solid var(--border); background:var(--card); }
+.prequalification-item > div:first-child { display:flex; justify-content:space-between; gap:8px; margin-bottom:7px; font-size:12px; }
+.prequalification-item span { color:var(--text3); font-family:var(--font-mono); font-size:10px; }
+.capacity-detail-layout > div:first-child > p { max-width: 760px; }
+.capacity-detail-layout .buy-panel { border-top: 3px solid var(--teal); }
+.capacity-specs-grid .spec-box { min-height: 74px; }
+.feasibility-criteria .badge { white-space: nowrap; }
+@media(max-width:800px){.feasibility-card{grid-template-columns:1fr}.prequalification-item > div:first-child{flex-direction:column}}

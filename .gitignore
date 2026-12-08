@@ -9,3 +9,5 @@ yarn-error.log*
 dist/
 build/
 coverage/
+supabase/.branches/
+supabase/.temp/

@@ -2,7 +2,7 @@
 // Edge Function Supabase — Reçoit et traite les webhooks Stripe (sans SDK Stripe)
 // Deploy: supabase functions deploy stripe-webhook
 
-import { serve } from "std/http/server.ts";
+import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
@@ -13,7 +13,14 @@ const supabase = createClient(
 const COMMISSION_RATE = 0.17;
 
 const STRIPE_WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") || "";
-const DISABLE_STRIPE_SIGNATURE = (Deno.env.get("DISABLE_STRIPE_SIGNATURE") || "").toLowerCase() === "true";
+const INSECURE_WEBHOOKS_REQUESTED = (Deno.env.get("DISABLE_STRIPE_SIGNATURE") || "").toLowerCase() === "true";
+const IS_PRODUCTION = ["production", "live"].includes(
+  (Deno.env.get("NODE_ENV") || Deno.env.get("ENVIRONMENT") || "").toLowerCase(),
+);
+// Fen�tre anti-rejeu Stripe (recommand�) : rejeter un webhook sign� mais trop ancien.
+const STRIPE_SIGNATURE_TOLERANCE_SECONDS = Number(
+  Deno.env.get("STRIPE_SIGNATURE_TOLERANCE_SECONDS") || "300"
+);
 
 function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
@@ -59,10 +66,11 @@ function parseStripeSignatureHeader(headerValue: string): { timestamp?: string; 
 
 
 serve(async (req: Request) => {
+  const requestId = req.headers.get("x-request-id") || crypto.randomUUID();
   const bodyText = await req.text();
 
   // 0) Vérification de signature Stripe (désactivable en dev)
-  if (!DISABLE_STRIPE_SIGNATURE) {
+  if (!INSECURE_WEBHOOKS_REQUESTED || IS_PRODUCTION) {
     if (!STRIPE_WEBHOOK_SECRET) {
       console.error("STRIPE_WEBHOOK_SECRET manquant — impossible de vérifier la signature");
       return new Response("Webhook misconfigured", { status: 500 });
@@ -76,6 +84,16 @@ serve(async (req: Request) => {
     const parsed = parseStripeSignatureHeader(sigHeader);
     if (!parsed.timestamp || parsed.v1.length === 0) {
       return new Response("Invalid Stripe-Signature", { status: 401 });
+    }
+
+    // Anti-rejeu : un event tr�s ancien doit �tre rejet� m�me s'il est sign�.
+    const ts = Number(parsed.timestamp);
+    if (!Number.isFinite(ts)) {
+      return new Response("Invalid Stripe-Signature timestamp", { status: 401 });
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - ts) > STRIPE_SIGNATURE_TOLERANCE_SECONDS) {
+      return new Response("Webhook timestamp outside tolerance", { status: 401 });
     }
 
     const expectedHex = await computeStripeSignature({
@@ -101,28 +119,39 @@ serve(async (req: Request) => {
   try {
     event = JSON.parse(bodyText);
   } catch (err) {
-    console.error("Payload webhook non JSON:", err);
+    console.error(JSON.stringify({ event: "stripe_webhook.invalid_payload", requestId, message: String(err) }));
     return new Response("Bad payload", { status: 400 });
   }
-
-  // 2. Idempotence : vérifier si l'événement est déjà traité
-  const { data: existing } = await supabase
-    .from("stripe_events")
-    .select("id")
-    .eq("id", event.id)
-    .single();
-
-  if (existing) {
-    console.log(`Event ${event.id} déjà traité — skip`);
-    return new Response("OK", { status: 200 });
+  if (
+    typeof event?.id !== "string"
+    || typeof event?.type !== "string"
+    || !event?.data?.object
+  ) {
+    return new Response("Invalid Stripe event", { status: 400 });
   }
 
-  // 3. Enregistrer l'événement brut
-  await supabase.from("stripe_events").insert({
-    id: event.id,
-    type: event.type,
-    data: event.data,
+  console.log(JSON.stringify({
+    event: "stripe_webhook.received",
+    requestId,
+    stripeEventId: event.id,
+    stripeEventType: event.type,
+  }));
+
+  // 2. Réclamer atomiquement l'événement. Un échec reste rejouable après 5 minutes.
+  const { data: claimed, error: claimError } = await supabase.rpc("claim_stripe_event", {
+    p_event_id: event.id,
+    p_event_type: event.type,
+    p_event_data: event.data,
   });
+  if (claimError) throw claimError;
+  if (!claimed) {
+    console.log(JSON.stringify({
+      event: "stripe_webhook.duplicate",
+      requestId,
+      stripeEventId: event.id,
+    }));
+    return new Response("OK", { status: 200 });
+  }
 
   try {
     switch (event.type) {
@@ -132,14 +161,17 @@ serve(async (req: Request) => {
         const missionId = pi.metadata?.mission_id;
 
         if (orderId) {
-          await supabase
+          const { error: orderUpdateError } = await supabase
             .from("orders")
             .update({
-              payment_status: "released",
+              payment_status: "paid",
               status: "accepted",
               stripe_payment_intent_id: pi.id,
             })
             .eq("id", orderId);
+          if (orderUpdateError) throw orderUpdateError;
+          const { error: consumeError } = await supabase.rpc("consume_listing_stock", { p_order_id: orderId });
+          if (consumeError) throw consumeError;
 
           await createNotification(
             pi.metadata?.supplier_id,
@@ -151,15 +183,16 @@ serve(async (req: Request) => {
         }
 
         if (missionId) {
-          await supabase
+          const { error: missionUpdateError } = await supabase
             .from("missions")
             .update({
-              payment_status: "released",
+              payment_status: "paid",
               status: "in_progress",
               started_at: new Date().toISOString(),
               stripe_payment_intent_id: pi.id,
             })
             .eq("id", missionId);
+          if (missionUpdateError) throw missionUpdateError;
         }
         break;
       }
@@ -167,13 +200,16 @@ serve(async (req: Request) => {
       case "payment_intent.payment_failed": {
         const pi = event.data.object;
         if (pi.metadata?.order_id) {
-          await supabase
+          const { error: orderUpdateError } = await supabase
             .from("orders")
             .update({
               payment_status: "pending",
               status: "cancelled",
             })
             .eq("id", pi.metadata.order_id);
+          if (orderUpdateError) throw orderUpdateError;
+          const { error: releaseError } = await supabase.rpc("release_listing_stock", { p_order_id: pi.metadata.order_id });
+          if (releaseError) throw releaseError;
         }
         break;
       }
@@ -181,10 +217,11 @@ serve(async (req: Request) => {
       case "account.updated": {
         const account = event.data.object;
         if (account.charges_enabled && account.payouts_enabled) {
-          await supabase
+          const { error: profileUpdateError } = await supabase
             .from("profiles")
             .update({ stripe_onboarded: true })
             .eq("stripe_account_id", account.id);
+          if (profileUpdateError) throw profileUpdateError;
 
           console.log(`Fournisseur ${account.id} maintenant opérationnel`);
         }
@@ -195,6 +232,21 @@ serve(async (req: Request) => {
         // Option A: en mode "destination charges" (transfer_data.destination + application_fee),
         // il n'y a pas de libération marketplace via transfers manuels.
         console.log(`transfer.created ignoré: ${event.data.object?.id}`);
+        break;
+      }
+
+      case "refund.created":
+      case "refund.updated": {
+        const refund = event.data.object;
+        const { error: reconciliationError } = await supabase
+          .from("stripe_refund_reconciliations")
+          .update({
+            status: refund.status === "succeeded" ? "succeeded" : refund.status === "failed" ? "failed" : "pending",
+            last_event_at: new Date().toISOString(),
+            raw_event: refund,
+          })
+          .eq("stripe_refund_id", refund.id);
+        if (reconciliationError) throw reconciliationError;
         break;
       }
 
@@ -209,13 +261,14 @@ serve(async (req: Request) => {
           .single();
 
         if (order) {
-          await supabase
+          const { error: disputeUpdateError } = await supabase
             .from("orders")
             .update({
               status: "disputed",
               dispute_reason: dispute.reason,
             })
             .eq("id", order.id);
+          if (disputeUpdateError) throw disputeUpdateError;
 
           for (const userId of [order.buyer_id, order.supplier_id]) {
             await createNotification(
@@ -231,19 +284,50 @@ serve(async (req: Request) => {
       }
 
       default:
-        console.log(`Événement Stripe ignoré: ${event.type}`);
+            console.log(JSON.stringify({
+              event: "stripe_webhook.ignored",
+              requestId,
+              stripeEventId: event.id,
+              stripeEventType: event.type,
+            }));
     }
 
     // 5. Marquer comme traité
+    const { error: processedError } = await supabase
+      .from("stripe_events")
+      .update({
+        processed: true,
+        processed_at: new Date().toISOString(),
+        processing_at: null,
+        last_error: null,
+      })
+      .eq("id", event.id);
+    if (processedError) throw processedError;
+
+    console.log(JSON.stringify({
+      event: "stripe_webhook.processed",
+      requestId,
+      stripeEventId: event.id,
+      stripeEventType: event.type,
+    }));
+    return new Response("OK", { status: 200, headers: { "x-request-id": requestId } });
+  } catch (err) {
     await supabase
       .from("stripe_events")
-      .update({ processed: true })
+      .update({
+        processed: false,
+        processing_at: null,
+        last_error: err instanceof Error ? err.message : String(err),
+      })
       .eq("id", event.id);
-
-    return new Response("OK", { status: 200 });
-  } catch (err) {
-    console.error(`Erreur traitement ${event.type}:`, err);
-    return new Response("Erreur interne", { status: 500 });
+    console.error(JSON.stringify({
+      event: "stripe_webhook.failed",
+      requestId,
+      stripeEventId: event.id,
+      stripeEventType: event.type,
+      message: String(err),
+    }));
+    return new Response("Erreur interne", { status: 500, headers: { "x-request-id": requestId } });
   }
 });
 
@@ -255,13 +339,14 @@ async function createNotification(
   data: Record<string, unknown> = {}
 ) {
   if (!userId) return;
-  await supabase.from("notifications").insert({
+  const { error } = await supabase.from("notifications").insert({
     user_id: userId,
     type,
     title,
     body,
     data,
   });
+  if (error) throw error;
 }
 
 function formatAmount(cents: number): string {

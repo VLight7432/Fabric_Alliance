@@ -1,0 +1,47 @@
+.payment-result {
+  text-align: center;
+  padding: 26px;
+}
+
+.payment-result-title {
+  margin-bottom: 8px;
+}
+
+.payment-result-description {
+  color: var(--text2);
+  margin-bottom: 18px;
+}
+
+.payment-result-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.stripe-payment-modal { max-width: 520px; }
+.stripe-order-summary { background: var(--card2); border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 13px; }
+.stripe-summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.stripe-summary-muted { color: var(--text2); }
+.stripe-summary-strong { font-weight: 600; }
+.stripe-summary-mono, .stripe-total-value { font-family: var(--font-mono); }
+.stripe-summary-total { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); }
+.stripe-summary-total-label { font-weight: 600; }
+.stripe-total-value { color: var(--orange); font-size: 16px; font-weight: 700; }
+.stripe-payment-element { margin-bottom: 20px; }
+.stripe-error { color: var(--red); font-size: 12px; margin-bottom: 12px; }
+.stripe-payment-actions { display: flex; gap: 10px; }
+.stripe-cancel-button { flex: 1; }
+.stripe-submit-button { flex: 2; }
+.stripe-processing-label { opacity: .7; }
+.stripe-security-note { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 11px; color: var(--text3); }
+.stripe-connect-banner { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 8px; }
+.stripe-connect-success { background: var(--green-soft); border: 1px solid rgba(16,185,129,.25); }
+.stripe-connect-pending { display: block; padding: 16px; background: var(--orange-soft); border: 1px solid var(--orange-border); }
+.stripe-connect-copy { flex: 1; }
+.stripe-connect-content { margin-bottom: 12px; }
+.stripe-connect-title { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 4px; }
+.stripe-connect-pending .stripe-connect-title { color: var(--orange); }
+.stripe-connect-description { font-size: 11px; color: var(--text2); }
+.stripe-connect-pending .stripe-connect-description { font-size: 12px; line-height: 1.6; }
+.stripe-requirements { margin-top: 8px; padding-left: 16px; font-size: 11px; color: var(--text3); }

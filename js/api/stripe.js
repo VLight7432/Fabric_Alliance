@@ -9,7 +9,11 @@ const StripeAPI = {
   // ── Initialisation ──────────────────────────────────────────
   init() {
     const key = window.ENV?.STRIPE_PUBLISHABLE_KEY || "pk_test_YOUR_KEY";
+    if (typeof Stripe !== "function" || !/^pk_(test|live)_[A-Za-z0-9]{20,}$/.test(key)) {
+      return false;
+    }
     this._stripe = Stripe(key);
+    return true;
   },
 
   // ════════════════════════════════════════
@@ -20,23 +24,27 @@ const StripeAPI = {
    * Crée un Payment Intent côté serveur (via Supabase Function)
    * et retourne le client_secret pour confirmer côté client
    */
-  async createPaymentIntent({ amount, supplierId, supplierStripeAccountId, metadata }) {
+  async createPaymentIntent({ listingId, quantity, deliveryAddress }) {
     const session = await Auth.getSession();
+    if (!session?.access_token) {
+      throw new Error("Vous devez être connecté pour payer.");
+    }
 
     const { data, error } = await sb.functions.invoke("create-payment-intent", {
       headers: {
         Authorization: `Bearer ${session.access_token}`,
       },
       body: {
-        amount,                         // en centimes
-        currency: "eur",
-        supplier_stripe_account: supplierStripeAccountId,
-        application_fee: Math.round(amount * 0.17), // commission 17%
-        metadata,
+        listing_id: listingId,
+        quantity,
+        delivery_address: deliveryAddress,
       },
     });
-    if (error) throw error;
-    return data; // { id, client_secret }
+    if (error) {
+      SupabaseConfig.logError("stripe.create_payment_intent", error);
+      throw error;
+    }
+    return data; // { order, clientSecret }
   },
 
   /**
@@ -44,15 +52,19 @@ const StripeAPI = {
    * Retourne un objet { submit, destroy } pour contrôler le formulaire
    */
   mountPaymentForm(containerId, { clientSecret, amount, onSuccess, onError }) {
+    if (!this._stripe && !this.init()) {
+      throw new Error("Stripe n'est pas configuré pour le paiement en ligne.");
+    }
+
     const appearance = {
-      theme: "night",
+      theme: "stripe",
       variables: {
-        colorPrimary: "#f59e0b",
-        colorBackground: "#1a2740",
-        colorText: "#e8edf5",
-        colorDanger: "#ef4444",
+        colorPrimary: "#f15a2a",
+        colorBackground: "#f8f7f3",
+        colorText: "#1b1c1f",
+        colorDanger: "#bb3428",
         fontFamily: "IBM Plex Sans, sans-serif",
-        borderRadius: "8px",
+        borderRadius: "2px",
       },
     };
 
@@ -75,6 +87,7 @@ const StripeAPI = {
         });
 
         if (error) {
+          SupabaseConfig.logError("stripe.confirm_payment", error);
           onError?.(error.message);
           return { success: false, error: error.message };
         }
@@ -98,7 +111,10 @@ const StripeAPI = {
     const { paymentIntent, error } = await this._stripe.confirmCardPayment(clientSecret, {
       payment_method: paymentMethodId,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      SupabaseConfig.logError("stripe.confirm_saved_card", error);
+      throw new Error(error.message);
+    }
     return paymentIntent;
   },
 
@@ -117,7 +133,10 @@ const StripeAPI = {
         refresh_url: `${window.location.origin}/dashboard?stripe=refresh`,
       },
     });
-    if (error) throw error;
+    if (error) {
+      SupabaseConfig.logError("stripe.connect_onboarding", error);
+      throw error;
+    }
 
     // Redirection vers le formulaire Stripe hébergé
     window.location.href = data.onboarding_url;
@@ -128,7 +147,10 @@ const StripeAPI = {
    */
   async getConnectStatus() {
     const { data, error } = await sb.functions.invoke("check-connect-status");
-    if (error) throw error;
+    if (error) {
+      SupabaseConfig.logError("stripe.connect_status", error);
+      throw error;
+    }
     return data; // { onboarded, charges_enabled, payouts_enabled, requirements }
   },
 
@@ -138,7 +160,10 @@ const StripeAPI = {
    */
   async getExpressDashboardLink() {
     const { data, error } = await sb.functions.invoke("stripe-express-dashboard");
-    if (error) throw error;
+    if (error) {
+      SupabaseConfig.logError("stripe.express_dashboard", error);
+      throw error;
+    }
     return data.url;
   },
 
@@ -179,39 +204,39 @@ const StripeAPI = {
   showPaymentModal({ order, clientSecret, onSuccess }) {
     const modal = document.getElementById("modal-order");
     modal.innerHTML = `
-      <div class="modal" style="max-width:520px">
-        <h3>💳 Paiement sécurisé</h3>
-        <div style="background:var(--card2);border-radius:8px;padding:14px;margin-bottom:20px;font-size:13px">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-            <span style="color:var(--text2)">Commande</span>
-            <span style="font-weight:600">${order.listing?.title || "Commande IndustrialFlex"}</span>
+      <div class="modal stripe-payment-modal">
+        <h3>Paiement sécurisé</h3>
+        <div class="stripe-order-summary">
+          <div class="stripe-summary-row">
+            <span class="stripe-summary-muted">Commande</span>
+            <span class="stripe-summary-strong">${order.listing?.title || "Commande Fabric'alliance"}</span>
           </div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-            <span style="color:var(--text2)">Quantité</span>
-            <span style="font-family:var(--font-mono)">${order.quantity}</span>
+          <div class="stripe-summary-row">
+            <span class="stripe-summary-muted">Quantité</span>
+            <span class="stripe-summary-mono">${order.quantity}</span>
           </div>
-          <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
-            <span style="font-weight:600">Total TTC</span>
-            <span style="color:var(--orange);font-family:var(--font-mono);font-size:16px;font-weight:700">
+          <div class="stripe-summary-total">
+            <span class="stripe-summary-total-label">Total TTC</span>
+            <span class="stripe-total-value">
               ${(order.gmv_cents / 100).toLocaleString("fr", { style: "currency", currency: "EUR" })}
             </span>
           </div>
         </div>
 
         <!-- Stripe Elements s'injecte ici -->
-        <div id="stripe-payment-element" style="margin-bottom:20px"></div>
+        <div id="stripe-payment-element" class="stripe-payment-element"></div>
 
-        <div id="stripe-error" style="color:var(--red);font-size:12px;margin-bottom:12px;display:none"></div>
+        <div id="stripe-error" class="stripe-error" hidden></div>
 
-        <div style="display:flex;gap:10px">
-          <button class="btn btn-ghost" style="flex:1" onclick="Utils.closeModal('modal-order')">Annuler</button>
-          <button class="btn btn-primary" style="flex:2" id="stripe-submit-btn" onclick="StripeAPI._submitPayment()">
-            🔒 Payer maintenant →
+        <div class="stripe-payment-actions">
+          <button class="btn btn-ghost stripe-cancel-button" data-order-action="close">Annuler</button>
+          <button class="btn btn-primary stripe-submit-button" id="stripe-submit-btn" data-stripe-action="submit">
+            Payer maintenant →
           </button>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:11px;color:var(--text3)">
-          <span>🔒</span> Paiement sécurisé par Stripe · Données chiffrées TLS
+        <div class="stripe-security-note">
+          Paiement sécurisé par Stripe · Données chiffrées TLS
         </div>
       </div>
     `;
@@ -220,28 +245,36 @@ const StripeAPI = {
 
     // Monter Stripe Elements après que le DOM soit prêt
     setTimeout(() => {
-      this._paymentForm = this.mountPaymentForm("stripe-payment-element", {
-        clientSecret,
-        onSuccess: () => {
-          modal.classList.remove("active");
-          Utils.toast("✅ Paiement confirmé !");
-          onSuccess?.();
-        },
-        onError: (msg) => {
-          const errEl = document.getElementById("stripe-error");
-          errEl.textContent = msg;
-          errEl.style.display = "block";
-          document.getElementById("stripe-submit-btn").disabled = false;
-          document.getElementById("stripe-submit-btn").textContent = "🔒 Réessayer";
-        },
-      });
+      try {
+        this._paymentForm = this.mountPaymentForm("stripe-payment-element", {
+          clientSecret,
+          onSuccess: () => {
+            modal.classList.remove("active");
+            Utils.toast("Paiement confirmé");
+            onSuccess?.();
+          },
+          onError: (msg) => {
+            const errEl = document.getElementById("stripe-error");
+            errEl.textContent = msg;
+            errEl.hidden = false;
+            document.getElementById("stripe-submit-btn").disabled = false;
+            document.getElementById("stripe-submit-btn").textContent = "Réessayer";
+          },
+        });
+      } catch (err) {
+        const errEl = document.getElementById("stripe-error");
+        errEl.textContent = err.message || "Impossible d'initialiser le paiement Stripe.";
+        errEl.hidden = false;
+        const button = document.getElementById("stripe-submit-btn");
+        button.disabled = true;
+      }
     }, 50);
   },
 
   async _submitPayment() {
     const btn = document.getElementById("stripe-submit-btn");
     btn.disabled = true;
-    btn.innerHTML = '<span style="opacity:.7">Traitement en cours…</span>';
+    btn.innerHTML = '<span class="stripe-processing-label">Traitement en cours…</span>';
     await this._paymentForm?.submit();
   },
 
@@ -254,32 +287,30 @@ const StripeAPI = {
 
     if (onboarded) {
       el.innerHTML = `
-        <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--green-soft);border:1px solid rgba(16,185,129,.25);border-radius:8px">
-          <span style="font-size:20px">✅</span>
-          <div style="flex:1">
-            <div style="font-size:13px;font-weight:600;color:var(--green)">Compte Stripe activé</div>
-            <div style="font-size:11px;color:var(--text2)">Vous recevrez vos virements J+7 après chaque livraison confirmée.</div>
+        <div class="stripe-connect-banner stripe-connect-success">
+          <div class="stripe-connect-copy">
+            <div class="stripe-connect-title">Compte Stripe activé</div>
+            <div class="stripe-connect-description">Vous recevrez vos virements J+7 après chaque livraison confirmée.</div>
           </div>
-          <button class="btn btn-ghost btn-sm" onclick="StripeAPI.getExpressDashboardLink().then(url=>window.open(url))">
+          <button class="btn btn-ghost btn-sm" data-stripe-action="dashboard">
             Voir mes virements →
           </button>
         </div>`;
     } else {
       el.innerHTML = `
-        <div style="padding:16px;background:var(--orange-soft);border:1px solid var(--orange-border);border-radius:8px">
-          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
-            <span style="font-size:20px">⚠️</span>
+        <div class="stripe-connect-banner stripe-connect-pending">
+          <div class="stripe-connect-content">
             <div>
-              <div style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:4px">Activez votre compte pour recevoir des paiements</div>
-              <div style="font-size:12px;color:var(--text2);line-height:1.6">
+              <div class="stripe-connect-title">Activez votre compte pour recevoir des paiements</div>
+              <div class="stripe-connect-description">
                 Connectez votre IBAN via Stripe pour recevoir le paiement de vos commandes.
                 Processus sécurisé, prend 5 minutes.
               </div>
-              ${requirements.length ? `<ul style="margin-top:8px;padding-left:16px;font-size:11px;color:var(--text3)">${requirements.map(r=>`<li>${r}</li>`).join("")}</ul>` : ""}
+              ${requirements.length ? `<ul class="stripe-requirements">${requirements.map(r=>`<li>${r}</li>`).join("")}</ul>` : ""}
             </div>
           </div>
-          <button class="btn btn-primary btn-full" onclick="StripeAPI.startConnectOnboarding()">
-            🔗 Connecter mon compte bancaire →
+          <button class="btn btn-primary btn-full" data-stripe-action="connect">
+            Connecter mon compte bancaire →
           </button>
         </div>`;
     }

@@ -9,16 +9,31 @@
   margin-bottom: 24px;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   position: relative; overflow: hidden;
+  border-left: 3px solid var(--purple);
 }
 .expertise-hero::before {
-  content: '🔬';
+  content: 'EX';
   position: absolute; right: 100px; top: 50%;
   transform: translateY(-50%);
-  font-size: 110px; opacity: 0.05; pointer-events: none;
+  font-family: var(--font-mono); font-size: 110px; opacity: 0.05; pointer-events: none;
 }
 .expertise-hero h2 { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
 .expertise-hero h2 span { color: var(--purple); }
 .expertise-hero p { font-size: 13px; color: var(--text2); line-height: 1.6; max-width: 480px; }
+.expertise-hero-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.expertise-kpis { display: flex; gap: 16px; flex-shrink: 0; }
+.expertise-kpi { text-align: center; padding: 16px 20px; border-radius: var(--radius); }
+.expertise-kpi-purple { background: var(--purple-soft); border: 1px solid rgba(139,92,246,.25); }
+.expertise-kpi-orange { background: var(--orange-soft); border: 1px solid var(--orange-border); }
+.expertise-kpi-value { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+.expertise-kpi-purple .expertise-kpi-value { color: var(--purple); }
+.expertise-kpi-orange .expertise-kpi-value { color: var(--orange); }
+.expertise-kpi-label { margin-top: 4px; }
+.expertise-filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.expertise-tab-count { font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
+.expertise-tab-count-purple { color: var(--purple); }
+.expertise-tab-count-orange { color: var(--orange); }
+.expertise-info { margin-top: 18px; }
 
 /* ── EXPERT CARD ── */
 .expert-card {
@@ -26,8 +41,16 @@
   border-radius: var(--radius); overflow: hidden;
   cursor: pointer; transition: all .2s;
 }
-.expert-card:hover { border-color: var(--purple); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(139,92,246,0.1); }
+.expert-card { display: flex; flex-direction: column; min-height: 288px; }
+.expert-card-body { flex: 1; }
+.expert-card-footer { gap: 8px; flex-wrap: wrap; }
+.expert-card-footer .expert-avail { margin-left: auto; }
+.expert-card:hover { border-color: var(--purple); transform:none; box-shadow:none; }
 .expert-card-top { padding: 18px; display: flex; gap: 14px; align-items: flex-start; border-bottom: 1px solid var(--border); }
+.expert-card-identity { flex: 1; min-width: 0; }
+.expert-review-count { color: var(--text3); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; flex: 0 0 auto; }
+.expert-card-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
 .expert-card-body { padding: 14px 18px; }
 .expert-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 3px; }
 .expert-title { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
@@ -63,12 +86,54 @@
 
 /* ── MISSION REQUEST CARD ── */
 .mission-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: all .2s; }
+.mission-card { display: flex; flex-direction: column; min-height: 228px; }
+.mission-card .mission-footer { margin-top: auto; gap: 10px; }
+.mission-card .expert-tag { display: inline-flex; }
 .mission-card:hover { border-color: var(--purple); transform: translateY(-1px); }
 .mission-card-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; margin-bottom: 5px; }
 .mission-card-meta { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
 .mission-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.mission-description { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
 .mission-footer { display: flex; align-items: center; justify-content: space-between; }
+.mission-status { text-align: right; }
+.mission-state { font-size: 10px; color: var(--text3); margin-top: 5px; }
+.mission-actions { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.mission-group { margin-bottom: 20px; }
 .mission-budget { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--orange); }
 .mission-deadline { font-family: var(--font-mono); font-size: 10px; color: var(--text3); }
 
 @media(max-width:900px){.expert-detail-layout{grid-template-columns:1fr}}
+
+.mission-card:hover { transform:none; box-shadow:none; }
+.expert-card-footer, .mission-footer { min-height:52px; }
+.expert-detail-layout .contact-panel { border-top: 3px solid var(--purple); }
+.review-item { border-left: 2px solid var(--purple); }
+.rating-star { color: var(--orange); }
+.expert-detail-description { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 18px; }
+.expert-certifications { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.expert-domains { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.review-rating { display: flex; gap: 8px; align-items: center; }
+.review-stars { font-size: 11px; }
+.contact-label { margin-bottom: 8px; }
+.contact-note { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+.contact-availability { margin-bottom: 16px; }
+.contact-commission { margin-bottom: 16px; }
+.contact-discovery { margin-top: 10px; }
+.contact-trust { margin-top: 16px; }
+.trust-icon-purple { color: var(--purple); }
+.mission-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.mission-spec-value { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 4px; }
+.mission-budget-value { color: var(--orange); font-weight: 700; }
+.mission-spec-block { margin-bottom: 14px; }
+.mission-confidentiality { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.mission-modal-skills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.mission-modal-skills .expert-tag { display: inline-block; margin: 3px; }
+.proposal-card { padding: 12px; margin-bottom: 8px; }
+.proposal-header { display: flex; justify-content: space-between; }
+.proposal-detail { font-size: 12px; color: var(--text2); margin-top: 5px; }
+.proposal-action { margin-top: 10px; }
+
+@media(max-width:700px) {
+  .expert-card { min-height: 0; }
+  .expert-card-footer .expert-avail { margin-left: 0; }
+}

@@ -6,24 +6,38 @@
   "scripts": {
     "dev": "npx serve . -p 3000",
     "env": "node scripts/gen-env.js",
+    "test:syntax": "find js -name '*.js' -print0 | xargs -0 -n1 node --check",
+    "test:edge": "for f in supabase/functions/*/index.ts; do deno check \"$f\" || exit 1; done",
     "db:reset": "supabase db reset",
     "db:migrate": "supabase db push",
     "db:studio": "supabase studio",
     "functions:dev": "supabase functions serve",
     "functions:deploy": "supabase functions deploy",
+    "test:smoke": "node scripts/smoke.js",
+    "test:e2e": "playwright test",
+    "test:performance": "playwright test e2e/performance.spec.js",
+    "test:load": "playwright test e2e/load.spec.js",
+    "test:db": "supabase db test supabase/tests",
+    "test:webhook:signature": "node scripts/test-webhook-signature.js",
     "stripe:listen": "stripe listen --forward-to localhost:54321/functions/v1/stripe-webhook",
     "setup": "npm run db:migrate && npm run functions:deploy",
     "test:webhooks": "stripe trigger payment_intent.succeeded",
     "supabase:push": "supabase db push",
     "supabase:reset": "supabase db reset --linked",
-    "supabase:deploy:functions": "supabase functions deploy stripe-webhook create-payment-intent create-connect-account release-payment"
+    "supabase:deploy:functions": "supabase functions deploy stripe-webhook create-payment-intent create-connect-account check-connect-status stripe-express-dashboard release-payment update-order-status create-order-from-proposal delete-account apply-refund resolve-dispute"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
     "stripe": "^14.0.0"
   },
   "devDependencies": {
-    "supabase": "^1.136.0",
-    "serve": "^14.2.0"
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "serve": "^14.2.0",
+    "supabase": "^3.5.0"
+  },
+  "overrides": {
+    "qs": "^6.16.0",
+    "ws": "^8.23.0"
   }
 }

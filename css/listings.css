@@ -1,0 +1,12 @@
+.listing-title {
+  font-weight: 500;
+}
+
+.listing-price {
+  font-family: var(--font-mono);
+  color: var(--orange);
+}
+
+.listing-metric {
+  font-family: var(--font-mono);
+}

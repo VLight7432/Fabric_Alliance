@@ -1,0 +1,130 @@
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-help {
+  margin: -4px 0 2px;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.settings-toggle:last-child {
+  border-bottom: 0;
+}
+
+.settings-toggle span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-toggle small {
+  color: var(--text2);
+  line-height: 1.4;
+}
+
+.settings-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+}
+
+.settings-danger {
+  border-color: var(--orange-border);
+}
+
+.framework-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.framework-guidance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.framework-guidance div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card2);
+}
+
+.framework-guidance span {
+  color: var(--text2);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.settings-frameworks {
+  grid-column: 1 / -1;
+}
+
+.framework-controls-panel {
+  margin-top: 18px;
+}
+
+.framework-controls-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.framework-control-row {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.framework-control-row small {
+  grid-column: 2;
+  color: var(--text3);
+}
+
+body[data-ui-density="compact"] .settings-card {
+  gap: 10px;
+}
+
+body[data-ui-density="compact"] .settings-toggle {
+  padding: 8px 0;
+}
+
+@media (max-width: 760px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .framework-guidance {
+    grid-template-columns: 1fr;
+  }
+}
