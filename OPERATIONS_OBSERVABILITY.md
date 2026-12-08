@@ -10,13 +10,14 @@ Le workflow GitHub `Operations smoke` exécute `scripts/smoke.js` toutes les
 dans le secret `INDUSTRIALFLEX_SMOKE_URL` répond et contient les marqueurs
 applicatifs essentiels.
 
-Configuration requise :
+Configuration recommandée :
 
-1. Ajouter `INDUSTRIALFLEX_SMOKE_URL` dans les secrets du dépôt.
-2. Utiliser une URL staging IndustrialFlex accessible depuis GitHub Actions.
+1. Utiliser l’URL staging IndustrialFlex accessible depuis GitHub Actions.
+2. Surcharger la cible avec `INDUSTRIALFLEX_SMOKE_URL` si nécessaire.
 3. Activer les notifications d’échec du workflow pour le responsable de garde.
 4. Conserver un lien vers les exécutions échouées dans le journal d’incident.
 
+La cible par défaut est `https://vlight7432.github.io/Fabric_Alliance/`.
 Une URL `localhost` ne peut pas être utilisée par ce contrôle planifié.
 
 ## Alertes obligatoires

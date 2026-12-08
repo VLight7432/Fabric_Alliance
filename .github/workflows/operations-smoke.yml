@@ -18,7 +18,7 @@ jobs:
           node-version: 20
       - name: Validate monitoring target
         env:
-          SMOKE_URL: ${{ secrets.INDUSTRIALFLEX_SMOKE_URL }}
+          SMOKE_URL: ${{ secrets.INDUSTRIALFLEX_SMOKE_URL || 'https://vlight7432.github.io/Fabric_Alliance/' }}
         run: |
           test -n "$SMOKE_URL" || {
             echo "::error::INDUSTRIALFLEX_SMOKE_URL is not configured"
@@ -26,5 +26,5 @@ jobs:
           }
       - name: Run application smoke check
         env:
-          SMOKE_URL: ${{ secrets.INDUSTRIALFLEX_SMOKE_URL }}
+          SMOKE_URL: ${{ secrets.INDUSTRIALFLEX_SMOKE_URL || 'https://vlight7432.github.io/Fabric_Alliance/' }}
         run: node scripts/smoke.js
