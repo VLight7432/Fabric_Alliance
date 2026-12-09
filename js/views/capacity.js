@@ -3,6 +3,7 @@
 const CapacityView = {
   activeTab: 'capacities',
   filterSector: 'all',
+  realtimeRefreshTimer: null,
 
   async syncRemoteData() {
     if (typeof SupabaseConfig === 'undefined' || !SupabaseConfig.isConfigured() || typeof API === 'undefined') return false;
@@ -114,6 +115,7 @@ const CapacityView = {
       Utils.log('error', 'capacity.load', { message: error?.message || String(error) });
       Utils.toast('Données locales utilisées : synchronisation Supabase indisponible.', 'error');
     }
+    this.subscribeToRealtime();
     const v = document.getElementById('view-capacity');
     const consultations = DemoStore.consultations();
     const openProposals = (DB.capacityProposals || []).filter(proposal => proposal.status === 'submitted').length;
@@ -136,7 +138,7 @@ const CapacityView = {
           </div>
           <div class="capacity-kpis">
             <div class="capacity-kpi capacity-kpi-teal">
-              <div class="capacity-kpi-value">${activeCapacities}</div>
+              <div class="capacity-kpi-value" id="capacity-active-count">${activeCapacities}</div>
               <div class="label-mono capacity-kpi-label">Capacités planifiables</div>
             </div>
             <div class="capacity-kpi capacity-kpi-orange">
@@ -164,7 +166,7 @@ const CapacityView = {
         <!-- TABS -->
         <div class="tabs">
           <div class="tab active" id="tab-cap-capacities" data-capacity-action="tab:capacities">
-            Capacités disponibles <span class="capacity-tab-count capacity-tab-count-teal">${DB.capacities.length}</span>
+            Capacités disponibles <span class="capacity-tab-count capacity-tab-count-teal" id="capacity-tab-count">${DB.capacities.length}</span>
           </div>
           <div class="tab" id="tab-cap-needs" data-capacity-action="tab:needs">
             À traiter <span class="capacity-tab-count capacity-tab-count-orange">${needsToProcess}</span>
@@ -187,6 +189,35 @@ const CapacityView = {
     this.showTab('capacities');
     if (params.detail) this.showDetail(params.detail);
     if (params.need) this.showNeedDetail(params.need);
+  },
+
+  subscribeToRealtime() {
+    if (
+      typeof Realtime === 'undefined'
+      || typeof SupabaseConfig === 'undefined'
+      || !SupabaseConfig.isConfigured()
+      || Realtime.channels.capacityAvailability
+    ) return;
+
+    Realtime.subscribeToCapacityAvailability(() => {
+      clearTimeout(this.realtimeRefreshTimer);
+      this.realtimeRefreshTimer = setTimeout(async () => {
+        try {
+          await this.syncRemoteData();
+          if (!document.getElementById('view-capacity')) return;
+          this.applyFilters();
+          const activeCount = DB.capacities.filter(capacity => capacity.availability !== 'unavailable').length;
+          const activeCountEl = document.getElementById('capacity-active-count');
+          const tabCountEl = document.getElementById('capacity-tab-count');
+          if (activeCountEl) activeCountEl.textContent = String(activeCount);
+          if (tabCountEl) tabCountEl.textContent = String(DB.capacities.length);
+        } catch (error) {
+          Utils.log('error', 'capacity.realtime_refresh', {
+            message: error?.message || String(error),
+          });
+        }
+      }, 250);
+    });
   },
 
   focusConsultation(id) {

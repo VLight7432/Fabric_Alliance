@@ -275,6 +275,34 @@ const Realtime = {
     return channel;
   },
 
+  subscribeToCapacityAvailability(callback) {
+    const channel = sb
+      .channel("capacity-availability")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "production_capacities",
+      }, callback)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "capacity_slots",
+      }, callback)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "capacity_reservations",
+      }, callback)
+      .subscribe((status, error) => {
+        if (error || status === "CHANNEL_ERROR") {
+          SupabaseConfig.logError("realtime.capacity_availability", error || new Error(status));
+        }
+      });
+
+    this.channels.capacityAvailability = channel;
+    return channel;
+  },
+
   unsubscribe(key) {
     if (this.channels[key]) {
       sb.removeChannel(this.channels[key]);
