@@ -140,6 +140,7 @@ const SettingsView = {
               <select class="input" data-connector-field="type">
                 <option value="api">API générique</option>
                 <option value="erp">ERP</option>
+                <option value="crm">CRM</option>
                 <option value="mes">MES</option>
                 <option value="opc_ua">OPC-UA via passerelle</option>
                 <option value="mqtt">MQTT via passerelle</option>
