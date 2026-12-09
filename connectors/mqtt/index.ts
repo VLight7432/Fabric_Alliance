@@ -1,5 +1,6 @@
 import mqtt from "npm:mqtt@5.10.2";
 import { normalizeMachineMessage } from "./normalize.ts";
+import { postMachineBatches } from "../runtime.ts";
 
 type MqttConfig = {
   url: string;
@@ -9,23 +10,6 @@ type MqttConfig = {
   ingestionUrl: string;
   connectorToken: string;
 };
-
-async function postMachine(config: MqttConfig, machine: ReturnType<typeof normalizeMachineMessage>, messageId: string) {
-  const response = await fetch(config.ingestionUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.connectorToken}`,
-      "Content-Type": "application/json",
-      "x-request-id": `mqtt-${messageId}`,
-    },
-    body: JSON.stringify({
-      request_id: `mqtt-${messageId}`,
-      confirmed_at: machine.confirmed_at,
-      machines: [machine],
-    }),
-  });
-  if (!response.ok) throw new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${await response.text()}`);
-}
 
 export function startMqttGateway(config: MqttConfig) {
   const client = mqtt.connect(config.url, {
@@ -43,8 +27,13 @@ export function startMqttGateway(config: MqttConfig) {
     try {
       const payload = JSON.parse(rawMessage.toString());
       const machine = normalizeMachineMessage(payload);
-      const messageId = `${topic}-${machine.external_machine_id}-${machine.confirmed_at}`.replace(/\W/g, "_");
-      await postMachine(config, machine, messageId);
+      await postMachineBatches(
+        config.ingestionUrl,
+        config.connectorToken,
+        `mqtt-${topic}`,
+        [machine],
+        String(machine.confirmed_at),
+      );
     } catch (error) {
       console.error("MQTT message rejected", error instanceof Error ? error.message : String(error));
     }

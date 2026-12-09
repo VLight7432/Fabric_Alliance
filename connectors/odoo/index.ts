@@ -27,7 +27,7 @@ class OdooClient {
   constructor(private readonly config: OdooConfig) {}
 
   private async jsonRpc(service: string, method: string, args: unknown[]) {
-    const response = await fetch(`${this.config.url.replace(/\/$/, "")}/jsonrpc`, {
+    const response = await fetchWithTimeout(`${this.config.url.replace(/\/$/, "")}/jsonrpc`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -113,24 +113,6 @@ function normalizeOrder(record: OdooRecord): NormalizedRecord {
   };
 }
 
-async function postBatch(config: OdooConfig, records: NormalizedRecord[], index: number) {
-  const requestId = `odoo-${new Date().toISOString().replace(/\W/g, "")}-${index}`;
-  const response = await fetch(config.ingestionUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.connectorToken}`,
-      "Content-Type": "application/json",
-      "x-request-id": requestId,
-    },
-    body: JSON.stringify({
-      request_id: requestId,
-      records,
-    }),
-  });
-  if (!response.ok) throw new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${await response.text()}`);
-  return await response.json();
-}
-
 export async function syncOdoo(config: OdooConfig) {
   const batchSize = Math.min(Math.max(config.batchSize || 100, 1), 100);
   const client = new OdooClient(config);
@@ -141,10 +123,7 @@ export async function syncOdoo(config: OdooConfig) {
     client.searchReadAll("sale.order", ["name", "state", "partner_id", "date_order", "amount_total", "currency_id", "write_date"]),
   ]);
   const records = [...customers.map(normalizeCustomer), ...orders.map(normalizeOrder)];
-  const results = [];
-  for (let index = 0; index < records.length; index += batchSize) {
-    results.push(await postBatch(config, records.slice(index, index + batchSize), index / batchSize));
-  }
+  const results = await postIntegrationBatches(config.ingestionUrl, config.connectorToken, "odoo", records, batchSize);
   return { customers: customers.length, orders: orders.length, batches: results.length, results };
 }
 
@@ -167,3 +146,4 @@ if (import.meta.main) {
   const result = await syncOdoo(configFromEnv());
   console.log(JSON.stringify(result));
 }
+import { fetchWithTimeout, postIntegrationBatches } from "../runtime.ts";

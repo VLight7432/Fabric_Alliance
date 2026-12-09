@@ -32,7 +32,7 @@ async function fetchCollection(url: string, apiToken: string) {
   const records: DynamicsRecord[] = [];
   let nextUrl: string | null = url;
   while (nextUrl) {
-    const response = await fetch(nextUrl, {
+    const response = await fetchWithTimeout(nextUrl, {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${apiToken}`,
@@ -81,21 +81,6 @@ function normalize(record: DynamicsRecord, resourceType: "customer" | "order"): 
   };
 }
 
-async function postBatch(config: DynamicsConfig, records: NormalizedRecord[], index: number) {
-  const requestId = `dynamics-${new Date().toISOString().replace(/\W/g, "")}-${index}`;
-  const response = await fetch(config.ingestionUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.connectorToken}`,
-      "Content-Type": "application/json",
-      "x-request-id": requestId,
-    },
-    body: JSON.stringify({ request_id: requestId, records }),
-  });
-  if (!response.ok) throw new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${await response.text()}`);
-  return await response.json();
-}
-
 export async function syncDynamics(config: DynamicsConfig) {
   const batchSize = Math.min(Math.max(config.batchSize || 100, 1), 100);
   const [accounts, orders] = await Promise.all([
@@ -106,10 +91,7 @@ export async function syncDynamics(config: DynamicsConfig) {
     ...accounts.map(record => normalize(record, "customer")),
     ...orders.map(record => normalize(record, "order")),
   ];
-  const results = [];
-  for (let index = 0; index < records.length; index += batchSize) {
-    results.push(await postBatch(config, records.slice(index, index + batchSize), index / batchSize));
-  }
+  const results = await postIntegrationBatches(config.ingestionUrl, config.connectorToken, "dynamics", records, batchSize);
   return { customers: accounts.length, orders: orders.length, batches: results.length, results };
 }
 
@@ -133,3 +115,4 @@ function configFromEnv(): DynamicsConfig {
 if (import.meta.main) {
   console.log(JSON.stringify(await syncDynamics(configFromEnv())));
 }
+import { fetchWithTimeout, postIntegrationBatches } from "../runtime.ts";

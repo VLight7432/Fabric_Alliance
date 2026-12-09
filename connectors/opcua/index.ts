@@ -52,12 +52,12 @@ function normalize(machine: BridgeMachine) {
     machine: typeof machine.machine === "string" ? machine.machine : undefined,
     description: typeof machine.description === "string" ? machine.description : undefined,
     stale_after_hours: machine.stale_after_hours === undefined ? 24 : Number(machine.stale_after_hours),
-    confirmed_at: machine.confirmed_at || new Date().toISOString(),
+    confirmed_at: typeof machine.confirmed_at === "string" ? machine.confirmed_at : new Date().toISOString(),
   };
 }
 
 export async function syncOpcUaBridge(config: OpcUaConfig) {
-  const response = await fetch(config.bridgeUrl, {
+  const response = await fetchWithTimeout(config.bridgeUrl, {
     headers: {
       Accept: "application/json",
       ...(config.bridgeToken ? { Authorization: `Bearer ${config.bridgeToken}` } : {}),
@@ -66,24 +66,13 @@ export async function syncOpcUaBridge(config: OpcUaConfig) {
   if (!response.ok) throw new Error(`OPC-UA bridge HTTP ${response.status}`);
   const machines = extractBridgeMachines(await response.json()).map(normalize);
   if (!machines.length) return { accepted: 0, skipped: 0 };
-  const requestId = `opcua-${new Date().toISOString().replace(/\W/g, "")}`;
-  const ingestionResponse = await fetch(config.ingestionUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.connectorToken}`,
-      "Content-Type": "application/json",
-      "x-request-id": requestId,
-    },
-    body: JSON.stringify({
-      request_id: requestId,
-      confirmed_at: new Date().toISOString(),
-      machines,
-    }),
-  });
-  if (!ingestionResponse.ok) {
-    throw new Error(`Fabric'Alliance ingestion HTTP ${ingestionResponse.status}: ${await ingestionResponse.text()}`);
-  }
-  return await ingestionResponse.json();
+  return await postMachineBatches(
+    config.ingestionUrl,
+    config.connectorToken,
+    "opcua",
+    machines,
+    new Date().toISOString(),
+  );
 }
 
 function configFromEnv(): OpcUaConfig {
@@ -113,3 +102,4 @@ if (import.meta.main) {
   setInterval(poll, intervalMs);
   await new Promise(() => {});
 }
+import { fetchWithTimeout, postMachineBatches } from "../runtime.ts";

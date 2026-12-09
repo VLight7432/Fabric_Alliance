@@ -92,31 +92,13 @@ function normalizeRows(rows: CsvRow[], resourceType: "customer" | "order"): Norm
   }));
 }
 
-async function postBatch(config: CsvConfig, records: NormalizedRecord[], index: number) {
-  const requestId = `csv-${new Date().toISOString().replace(/\W/g, "")}-${index}`;
-  const response = await fetch(config.ingestionUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.connectorToken}`,
-      "Content-Type": "application/json",
-      "x-request-id": requestId,
-    },
-    body: JSON.stringify({ request_id: requestId, records }),
-  });
-  if (!response.ok) throw new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${await response.text()}`);
-  return await response.json();
-}
-
 export async function syncCsv(config: CsvConfig) {
   const batchSize = Math.min(Math.max(config.batchSize || 100, 1), 100);
   const records = [
     ...(config.customersPath ? normalizeRows(await readCsv(config.customersPath), "customer") : []),
     ...(config.ordersPath ? normalizeRows(await readCsv(config.ordersPath), "order") : []),
   ];
-  const results = [];
-  for (let index = 0; index < records.length; index += batchSize) {
-    results.push(await postBatch(config, records.slice(index, index + batchSize), index / batchSize));
-  }
+  const results = await postIntegrationBatches(config.ingestionUrl, config.connectorToken, "csv", records, batchSize);
   return {
     customers: records.filter(record => record.resource_type === "customer").length,
     orders: records.filter(record => record.resource_type === "order").length,
@@ -143,3 +125,4 @@ function configFromEnv(): CsvConfig {
 if (import.meta.main) {
   console.log(JSON.stringify(await syncCsv(configFromEnv())));
 }
+import { postIntegrationBatches } from "../runtime.ts";

@@ -37,6 +37,6 @@ export function normalizeMachineMessage(message: MachineMessage) {
     machine: typeof message.machine === "string" ? message.machine : undefined,
     description: typeof message.description === "string" ? message.description : undefined,
     stale_after_hours: message.stale_after_hours === undefined ? 24 : Number(message.stale_after_hours),
-    confirmed_at: message.confirmed_at || new Date().toISOString(),
+    confirmed_at: typeof message.confirmed_at === "string" ? message.confirmed_at : new Date().toISOString(),
   };
 }

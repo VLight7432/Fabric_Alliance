@@ -59,7 +59,7 @@ function normalize(record: SageRecord, resourceType: "customer" | "order"): Norm
 }
 
 async function fetchCollection(url: string, apiToken: string) {
-  const response = await fetch(url, {
+  const response = await fetchWithTimeout(url, {
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${apiToken}`,
@@ -73,21 +73,6 @@ async function fetchCollection(url: string, apiToken: string) {
   return extractRecords(JSON.parse(content));
 }
 
-async function postBatch(config: SageConfig, records: NormalizedRecord[], index: number) {
-  const requestId = `sage-${new Date().toISOString().replace(/\W/g, "")}-${index}`;
-  const response = await fetch(config.ingestionUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.connectorToken}`,
-      "Content-Type": "application/json",
-      "x-request-id": requestId,
-    },
-    body: JSON.stringify({ request_id: requestId, records }),
-  });
-  if (!response.ok) throw new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${await response.text()}`);
-  return await response.json();
-}
-
 export async function syncSage(config: SageConfig) {
   const batchSize = Math.min(Math.max(config.batchSize || 100, 1), 100);
   const [customers, orders] = await Promise.all([
@@ -98,10 +83,7 @@ export async function syncSage(config: SageConfig) {
     ...customers.map(record => normalize(record, "customer")),
     ...orders.map(record => normalize(record, "order")),
   ];
-  const results = [];
-  for (let index = 0; index < records.length; index += batchSize) {
-    results.push(await postBatch(config, records.slice(index, index + batchSize), index / batchSize));
-  }
+  const results = await postIntegrationBatches(config.ingestionUrl, config.connectorToken, "sage", records, batchSize);
   return { customers: customers.length, orders: orders.length, batches: results.length, results };
 }
 
@@ -125,3 +107,4 @@ function configFromEnv(): SageConfig {
 if (import.meta.main) {
   console.log(JSON.stringify(await syncSage(configFromEnv())));
 }
+import { fetchWithTimeout, postIntegrationBatches } from "../runtime.ts";

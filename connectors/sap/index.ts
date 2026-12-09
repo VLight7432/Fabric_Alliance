@@ -42,7 +42,7 @@ async function fetchCollection(url: string, apiToken: string) {
   const records: SapRecord[] = [];
   let nextUrl: string | null = url;
   while (nextUrl) {
-    const response = await fetch(nextUrl, {
+    const response = await fetchWithTimeout(nextUrl, {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${apiToken}`,
@@ -88,21 +88,6 @@ function normalize(record: SapRecord, resourceType: "customer" | "order"): Norma
   };
 }
 
-async function postBatch(config: SapConfig, records: NormalizedRecord[], index: number) {
-  const requestId = `sap-${new Date().toISOString().replace(/\W/g, "")}-${index}`;
-  const response = await fetch(config.ingestionUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.connectorToken}`,
-      "Content-Type": "application/json",
-      "x-request-id": requestId,
-    },
-    body: JSON.stringify({ request_id: requestId, records }),
-  });
-  if (!response.ok) throw new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${await response.text()}`);
-  return await response.json();
-}
-
 export async function syncSap(config: SapConfig) {
   const batchSize = Math.min(Math.max(config.batchSize || 100, 1), 100);
   const [businessPartners, salesOrders] = await Promise.all([
@@ -113,10 +98,7 @@ export async function syncSap(config: SapConfig) {
     ...businessPartners.map(record => normalize(record, "customer")),
     ...salesOrders.map(record => normalize(record, "order")),
   ];
-  const results = [];
-  for (let index = 0; index < records.length; index += batchSize) {
-    results.push(await postBatch(config, records.slice(index, index + batchSize), index / batchSize));
-  }
+  const results = await postIntegrationBatches(config.ingestionUrl, config.connectorToken, "sap", records, batchSize);
   return { customers: businessPartners.length, orders: salesOrders.length, batches: results.length, results };
 }
 
@@ -140,3 +122,4 @@ function configFromEnv(): SapConfig {
 if (import.meta.main) {
   console.log(JSON.stringify(await syncSap(configFromEnv())));
 }
+import { fetchWithTimeout, postIntegrationBatches } from "../runtime.ts";
