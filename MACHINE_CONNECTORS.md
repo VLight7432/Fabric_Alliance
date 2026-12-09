@@ -64,4 +64,6 @@ Content-Type: application/json
 
 Types acceptés : `customer`, `contact`, `order`, `production_need`. Ce contrat fournit le socle commun ; chaque adaptateur SAP, Odoo, Sage, Dynamics ou Salesforce reste responsable de l'authentification auprès du système client et du mapping de ses champs.
 
+Les retries avec le même `request_id` sont idempotents. Les payloads sont limités à 1 Mo par lot et 100 Ko par enregistrement. Les synchronisations sont journalisées dans `machine_connector_sync_events`.
+
 La passerelle doit établir uniquement des connexions sortantes vers le système industriel. Les adaptateurs ERP, MES, OPC-UA et MQTT doivent convertir leurs données vers ce contrat sans exposer directement le réseau industriel à Supabase. Les lots sont limités à 100 machines et les erreurs sont rejetées explicitement.

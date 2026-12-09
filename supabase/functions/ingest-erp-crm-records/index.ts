@@ -12,6 +12,8 @@ const corsHeaders = {
 };
 const resourceTypes = new Set(["customer", "contact", "order", "production_need"]);
 const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_RECORD_BYTES = 100_000;
 type NormalizedRecord = {
   connector_id: string;
   supplier_id: string;
@@ -43,16 +45,49 @@ serve(async (req) => {
     if (!token?.startsWith("ifx_")) return json({ error: "Jeton connecteur requis" }, 401);
     const { data: connector, error: connectorError } = await supabase
       .from("machine_connectors")
-      .select("id, supplier_id, status")
+      .select("id, supplier_id, connector_type, status")
       .eq("token_hash", await hashToken(token))
       .eq("status", "active")
       .single();
     if (connectorError || !connector) return json({ error: "Jeton connecteur invalide ou révoqué" }, 401);
+    if (!["api", "erp", "crm"].includes(connector.connector_type)) {
+      return json({ error: "Ce connecteur n'est pas autorisé pour les données ERP/CRM" }, 403);
+    }
 
-    const payload = await req.json();
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return json({ error: "Payload trop volumineux (1 Mo maximum)" }, 413);
+    }
+    let payload: Record<string, unknown>;
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return json({ error: "JSON invalide" }, 400);
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return json({ error: "Le payload doit être un objet JSON" }, 400);
+    }
     const requestId = payload.request_id || req.headers.get("x-request-id");
     if (typeof requestId !== "string" || !/^[A-Za-z0-9._:-]{8,120}$/.test(requestId)) {
       return json({ error: "request_id requis (8 à 120 caractères)" }, 400);
+    }
+    const { data: previousEvent, error: previousEventError } = await supabase
+      .from("machine_connector_sync_events")
+      .select("status, accepted_count, skipped_count, error_code")
+      .eq("connector_id", connector.id)
+      .eq("request_id", requestId)
+      .maybeSingle();
+    if (previousEventError) throw previousEventError;
+    if (previousEvent) {
+      return json({
+        connector_id: connector.id,
+        request_id: requestId,
+        accepted: previousEvent.accepted_count,
+        skipped: previousEvent.skipped_count,
+        status: previousEvent.status,
+        idempotent: true,
+        error_code: previousEvent.error_code,
+      });
     }
     const records = Array.isArray(payload.records) ? payload.records : [];
     if (!records.length || records.length > 100) return json({ error: "Le lot doit contenir 1 à 100 enregistrements" }, 400);
@@ -75,6 +110,9 @@ serve(async (req) => {
       identities.add(identity);
       if (!record.payload || typeof record.payload !== "object" || Array.isArray(record.payload)) {
         throw new Error("record_payload_invalid");
+      }
+      if (new TextEncoder().encode(JSON.stringify(record.payload)).byteLength > MAX_RECORD_BYTES) {
+        throw new Error("record_payload_too_large");
       }
       return {
         connector_id: connector.id,
@@ -103,10 +141,34 @@ serve(async (req) => {
         || new Date(record.source_updated_at) > new Date(previous.source_updated_at);
     });
 
-    const { error: upsertError } = await supabase
-      .from("integration_records")
-      .upsert(accepted, { onConflict: "connector_id,resource_type,external_id" });
-    if (upsertError) throw upsertError;
+    if (accepted.length) {
+      const { error: upsertError } = await supabase
+        .from("integration_records")
+        .upsert(accepted, { onConflict: "connector_id,resource_type,external_id" });
+      if (upsertError) throw upsertError;
+    }
+
+    const { error: seenError } = await supabase
+      .from("machine_connectors")
+      .update({ last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq("id", connector.id);
+    if (seenError) throw seenError;
+
+    const status = accepted.length && normalized.length > accepted.length
+      ? "partial"
+      : accepted.length
+        ? "accepted"
+        : "partial";
+    const { error: eventError } = await supabase
+      .from("machine_connector_sync_events")
+      .insert({
+        connector_id: connector.id,
+        request_id: requestId,
+        status,
+        accepted_count: accepted.length,
+        skipped_count: normalized.length - accepted.length,
+      });
+    if (eventError) throw eventError;
 
     return json({
       connector_id: connector.id,
@@ -114,6 +176,7 @@ serve(async (req) => {
       accepted: accepted.length,
       skipped: normalized.length - accepted.length,
       resource_types: [...new Set(accepted.map(record => record.resource_type))],
+      status,
     });
   } catch (error) {
     const code = error instanceof Error ? error.message : String(error);
