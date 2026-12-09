@@ -179,6 +179,8 @@ const App = {
       } else if (target.dataset.settingsAction) {
         event.preventDefault();
         if (target.dataset.settingsAction === 'save-profile') SettingsView.saveProfile();
+        if (target.dataset.settingsAction === 'create-machine-connector') SettingsView.createMachineConnector();
+        if (target.dataset.settingsAction === 'revoke-machine-connector') SettingsView.revokeMachineConnector(target.dataset.connectorId);
         if (target.dataset.settingsAction === 'export-data') SettingsView.exportData();
         if (target.dataset.settingsAction === 'delete-account') SettingsView.deleteAccount();
         if (target.dataset.settingsAction === 'reset') SettingsView.reset();

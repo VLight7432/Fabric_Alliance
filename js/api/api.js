@@ -1284,6 +1284,31 @@ const API = {
     return data;
   },
 
+  async getMachineConnectors() {
+    const { data, error } = await sb
+      .from("machine_connectors")
+      .select("id, name, connector_type, token_prefix, status, last_seen_at, revoked_at, created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async createMachineConnector({ name, connectorType = "api" }) {
+    const { data, error } = await sb.functions.invoke("create-machine-connector", {
+      body: { name, connector_type: connectorType },
+    });
+    if (error) throw error;
+    return data;
+  },
+
+  async revokeMachineConnector(id) {
+    const { error } = await sb
+      .from("machine_connectors")
+      .update({ status: "revoked", revoked_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw error;
+  },
+
   async exportMyData() {
     const session = await Auth.getSession();
     if (!session) throw new Error("Une session est requise pour exporter vos données.");

@@ -24,7 +24,7 @@
     "test:webhooks": "stripe trigger payment_intent.succeeded",
     "supabase:push": "supabase db push",
     "supabase:reset": "supabase db reset --linked",
-    "supabase:deploy:functions": "supabase functions deploy stripe-webhook create-payment-intent create-connect-account check-connect-status stripe-express-dashboard release-payment update-order-status create-order-from-proposal delete-account apply-refund resolve-dispute"
+    "supabase:deploy:functions": "supabase functions deploy stripe-webhook create-payment-intent create-connect-account check-connect-status stripe-express-dashboard release-payment update-order-status create-order-from-proposal delete-account apply-refund resolve-dispute create-machine-connector --yes && supabase functions deploy ingest-machine-availability --no-verify-jwt --yes"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",

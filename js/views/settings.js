@@ -131,9 +131,75 @@ const SettingsView = {
             <p class="settings-help">Lecture seule des versions actives appliquées côté serveur. Toute modification doit passer par une migration versionnée.</p>
             <div data-commercial-rules-content class="settings-help">Chargement des règles…</div>
           </section>
+
+          <section class="panel settings-card" id="machine-connectors-panel" hidden>
+            <div class="panel-title">Connecteurs de disponibilité machines</div>
+            <p class="settings-help">Créez un accès API pour synchroniser les disponibilités depuis votre ERP, MES ou passerelle locale. Le jeton est affiché une seule fois.</p>
+            <div class="settings-inline-form">
+              <input class="input" data-connector-field="name" placeholder="Nom du connecteur" maxlength="120">
+              <select class="input" data-connector-field="type">
+                <option value="api">API générique</option>
+                <option value="erp">ERP</option>
+                <option value="mes">MES</option>
+                <option value="opc_ua">OPC-UA via passerelle</option>
+                <option value="mqtt">MQTT via passerelle</option>
+              </select>
+              <button class="btn btn-primary" data-settings-action="create-machine-connector">Créer un connecteur</button>
+            </div>
+            <div data-machine-connectors-content class="settings-help">Chargement…</div>
+          </section>
         </div>
       </div>`;
     this.loadCommercialRules(account);
+    this.loadMachineConnectors(account);
+  },
+
+  async loadMachineConnectors(account) {
+    const session = typeof Auth !== 'undefined' ? await Auth.getSession() : null;
+    const isSupplier = account?.role === 'supplier' || session?.user?.app_metadata?.role === 'supplier';
+    const panel = document.getElementById('machine-connectors-panel');
+    const content = panel?.querySelector('[data-machine-connectors-content]');
+    if (!isSupplier || !panel || !content || typeof API === 'undefined') return;
+    panel.hidden = false;
+    try {
+      const connectors = await API.getMachineConnectors();
+      content.innerHTML = connectors.length ? connectors.map(connector => `
+        <div class="settings-connector-row">
+          <span><strong>${Utils.safeText(connector.name)}</strong> · ${Utils.safeText(connector.connector_type)} · ${Utils.safeText(connector.status)}</span>
+          <small>Dernière synchronisation : ${connector.last_seen_at ? Utils.safeText(new Date(connector.last_seen_at).toLocaleString('fr-FR')) : 'jamais'}</small>
+          ${connector.status === 'active' ? `<button class="btn btn-ghost" data-settings-action="revoke-machine-connector" data-connector-id="${Utils.safeAttr(connector.id)}">Révoquer</button>` : ''}
+        </div>`).join('') : 'Aucun connecteur configuré.';
+    } catch (error) {
+      Utils.log('error', 'settings.machine_connectors', { message: error?.message || String(error) });
+      content.textContent = 'Les connecteurs ne sont pas disponibles.';
+    }
+  },
+
+  async createMachineConnector() {
+    const name = document.querySelector('[data-connector-field="name"]')?.value.trim();
+    const connectorType = document.querySelector('[data-connector-field="type"]')?.value || 'api';
+    if (!name) return Utils.toast('Indiquez un nom de connecteur.', 'error');
+    try {
+      const result = await API.createMachineConnector({ name, connectorType });
+      window.prompt('Copiez ce jeton maintenant. Il ne sera plus affiché.', result.token);
+      Utils.toast('Connecteur créé.');
+      this.loadMachineConnectors(DemoStore.account());
+    } catch (error) {
+      Utils.log('error', 'settings.machine_connector_create', { message: error?.message || String(error) });
+      Utils.toast('La création du connecteur a échoué.', 'error');
+    }
+  },
+
+  async revokeMachineConnector(id) {
+    if (!id || !window.confirm('Révoquer ce connecteur ? Les synchronisations seront refusées.')) return;
+    try {
+      await API.revokeMachineConnector(id);
+      Utils.toast('Connecteur révoqué.');
+      this.loadMachineConnectors(DemoStore.account());
+    } catch (error) {
+      Utils.log('error', 'settings.machine_connector_revoke', { message: error?.message || String(error) });
+      Utils.toast('La révocation a échoué.', 'error');
+    }
   },
 
   async loadCommercialRules(account) {
