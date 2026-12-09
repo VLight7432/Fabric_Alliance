@@ -55,6 +55,9 @@ const CapacityView = {
           one_month: 'low',
           unavailable: 'unavailable',
         }[capacity.availability] || 'immediate',
+        availabilitySource: capacity.availability_source || 'manual',
+        availabilityLastConfirmedAt: capacity.availability_last_confirmed_at || capacity.updated_at,
+        availabilityStaleAfterHours: Number(capacity.availability_stale_after_hours) || 24,
         emoji: capacity.emoji || 'CP',
       };
     });
@@ -218,6 +221,19 @@ const CapacityView = {
         }
       }, 250);
     });
+  },
+
+  availabilityFreshness(capacity) {
+    const confirmedAt = new Date(capacity.availabilityLastConfirmedAt || '').getTime();
+    const staleAfter = (capacity.availabilityStaleAfterHours || 24) * 60 * 60 * 1000;
+    if (!Number.isFinite(confirmedAt)) {
+      return { stale: true, label: 'Jamais confirmée' };
+    }
+    const age = Math.max(0, Date.now() - confirmedAt);
+    const stale = age > staleAfter;
+    const hours = Math.floor(age / (60 * 60 * 1000));
+    const label = hours < 1 ? 'Confirmée il y a moins d’une heure' : `Confirmée il y a ${hours} h`;
+    return { stale, label };
   },
 
   focusConsultation(id) {
@@ -454,6 +470,7 @@ const CapacityView = {
     const slots = Array.isArray(cap.slots) ? cap.slots : [];
     const materials = Array.isArray(cap.material) ? cap.material : [];
     const company = cap.company || cap.supplier || 'Mon atelier';
+    const freshness = this.availabilityFreshness(cap);
     const v = document.getElementById('view-capacity-detail');
     v.innerHTML = `
       <div class="inner">
@@ -499,6 +516,10 @@ const CapacityView = {
               <div class="buy-price">${cap.priceRange}</div>
               <div class="capacity-rate-note">Hors transport & outillage</div>
               ${Utils.availBadge(cap.availability)}
+              <div class="capacity-availability-freshness ${freshness.stale ? 'is-stale' : ''}">
+                <strong>${freshness.stale ? 'Disponibilité à reconfirmer' : 'Disponibilité vérifiée'}</strong>
+                <span>${Utils.safeText(freshness.label)} · source ${Utils.safeText(cap.availabilitySource || 'manual')}</span>
+              </div>
               ${App.isProviderRole() ? `
                 <label class="form-row capacity-availability-form">
                   <div class="form-label">Mettre à jour la disponibilité</div>
@@ -606,13 +627,22 @@ const CapacityView = {
     if (!capacity) return;
     try {
       const session = typeof Auth !== 'undefined' ? await Auth.getSession() : null;
+      let updated = null;
       if (session && typeof SupabaseConfig !== 'undefined' && SupabaseConfig.isConfigured() && typeof API !== 'undefined') {
-        await API.updateCapacityAvailability(capacityId, availability);
+        updated = await API.updateCapacityAvailability(capacityId, availability);
       } else {
         DemoStore.updateCapacityAvailability(capacityId, availability);
         return;
       }
-      capacity.availability = availability;
+      const serverAvailability = updated?.availability;
+      capacity.availability = {
+        immediate: 'high',
+        two_weeks: 'medium',
+        one_month: 'low',
+        unavailable: 'unavailable',
+      }[serverAvailability] || availability;
+      capacity.availabilitySource = updated?.availability_source || 'manual';
+      capacity.availabilityLastConfirmedAt = updated?.availability_last_confirmed_at || new Date().toISOString();
       Utils.toast('Disponibilité mise à jour et synchronisée.');
     } catch (error) {
       Utils.log('error', 'capacity.update_availability', { message: error?.message || String(error), capacityId });

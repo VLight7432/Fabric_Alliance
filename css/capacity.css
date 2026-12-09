@@ -98,6 +98,10 @@
 .capacity-availability-legend .busy { color: var(--red); }
 .capacity-rate-label { margin-bottom: 8px; }
 .capacity-rate-note { font-size: 12px; color: var(--text3); margin-bottom: 18px; }
+.capacity-availability-freshness { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; padding: 9px 10px; border-left: 2px solid var(--green); background: var(--surface2); font-size: 11px; color: var(--text3); }
+.capacity-availability-freshness strong { color: var(--green); font-size: 12px; }
+.capacity-availability-freshness.is-stale { border-left-color: var(--orange); }
+.capacity-availability-freshness.is-stale strong { color: var(--orange); }
 .capacity-availability-form { margin-top: 16px; }
 .capacity-commission { margin: 16px 0; }
 .capacity-detail-action { margin-top: 10px; }

@@ -872,7 +872,11 @@ const API = {
     if (!value) throw new Error("Disponibilité invalide.");
     const { data, error } = await sb
       .from("production_capacities")
-      .update({ availability: value })
+      .update({
+        availability: value,
+        availability_source: "manual",
+        availability_last_confirmed_at: new Date().toISOString(),
+      })
       .eq("id", capacityId)
       .eq("supplier_id", session.user.id)
       .select()
