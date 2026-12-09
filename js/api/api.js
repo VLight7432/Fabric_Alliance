@@ -1302,11 +1302,11 @@ const API = {
   },
 
   async revokeMachineConnector(id) {
-    const { error } = await sb
-      .from("machine_connectors")
-      .update({ status: "revoked", revoked_at: new Date().toISOString() })
-      .eq("id", id);
+    const { data, error } = await sb.functions.invoke("revoke-machine-connector", {
+      body: { id },
+    });
     if (error) throw error;
+    return data;
   },
 
   async exportMyData() {

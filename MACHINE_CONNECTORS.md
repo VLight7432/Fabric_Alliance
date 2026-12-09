@@ -16,6 +16,7 @@ Payload :
 
 ```json
 {
+  "request_id": "mes-site-a-20261209-0001",
   "confirmed_at": "2026-12-09T10:00:00Z",
   "machines": [
     {
@@ -31,5 +32,7 @@ Payload :
 ```
 
 Valeurs de disponibilité acceptées : `immediate`, `two_weeks`, `one_month`, `unavailable`.
+
+`request_id` est obligatoire et doit rester identique lors d'une nouvelle tentative. Une requête déjà acceptée est rejouée idempotemment. Les dates futures de plus de cinq minutes, les doublons dans un lot et les mises à jour plus anciennes que l'état courant sont refusés ou ignorés explicitement.
 
 La passerelle doit établir uniquement des connexions sortantes vers le système industriel. Les adaptateurs ERP, MES, OPC-UA et MQTT doivent convertir leurs données vers ce contrat sans exposer directement le réseau industriel à Supabase. Les lots sont limités à 100 machines et les erreurs sont rejetées explicitement.
