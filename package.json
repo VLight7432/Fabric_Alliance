@@ -8,7 +8,7 @@
     "env": "node scripts/gen-env.js",
     "test:syntax": "find js -name '*.js' -print0 | xargs -0 -n1 node --check",
     "test:edge": "for f in supabase/functions/*/index.ts; do deno check \"$f\" || exit 1; done",
-    "test:connectors": "deno check connectors/odoo/index.ts connectors/csv/index.ts connectors/sage/index.ts && deno test connectors/csv/index.test.ts connectors/sage/index.test.ts",
+    "test:connectors": "deno check connectors/odoo/index.ts connectors/csv/index.ts connectors/sage/index.ts connectors/dynamics/index.ts && deno test connectors/csv/index.test.ts connectors/sage/index.test.ts connectors/dynamics/index.test.ts",
     "db:reset": "supabase db reset",
     "db:migrate": "supabase db push",
     "db:studio": "supabase studio",
