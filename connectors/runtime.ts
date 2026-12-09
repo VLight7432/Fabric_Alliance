@@ -13,6 +13,23 @@ export type NormalizedMachine = {
 };
 
 const RETRYABLE_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
+class NonRetryableConnectorError extends Error {}
+
+async function writeDeadLetter(body: unknown, error: Error) {
+  const path = Deno.env.get("CONNECTOR_DLQ_PATH");
+  if (!path) return;
+  try {
+    const directory = path.slice(0, path.lastIndexOf("/"));
+    if (directory) await Deno.mkdir(directory, { recursive: true });
+    await Deno.writeTextFile(path, `${JSON.stringify({
+      created_at: new Date().toISOString(),
+      error: error.message,
+      body,
+    })}\n`, { append: true });
+  } catch (writeError) {
+    console.error("Unable to persist connector dead letter", writeError);
+  }
+}
 
 export async function fetchWithTimeout(
   input: RequestInfo | URL,
@@ -49,15 +66,21 @@ async function postJsonWithRetry(url: string, headers: HeadersInit, body: unknow
       if (response.ok) return await response.json();
       const detail = await response.text();
       if (!RETRYABLE_STATUSES.has(response.status)) {
-        throw new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${detail}`);
+        throw new NonRetryableConnectorError(`Fabric'Alliance ingestion HTTP ${response.status}: ${detail}`);
       }
       lastError = new Error(`Fabric'Alliance ingestion HTTP ${response.status}: ${detail}`);
     } catch (error) {
+      if (error instanceof NonRetryableConnectorError) {
+        await writeDeadLetter(body, error);
+        throw error;
+      }
       lastError = error instanceof Error ? error : new Error(String(error));
     }
     await new Promise(resolve => setTimeout(resolve, 500 * (2 ** attempt)));
   }
-  throw lastError || new Error("Échec d'ingestion");
+  const finalError = lastError || new Error("Échec d'ingestion");
+  await writeDeadLetter(body, finalError);
+  throw finalError;
 }
 
 export async function postIntegrationBatches(
