@@ -28,6 +28,7 @@
         "npm:@axe-core/playwright@^4.14.1",
         "npm:@playwright/test@^1.65.2",
         "npm:@supabase/supabase-js@^2.39.0",
+        "npm:mqtt@^5.10.2",
         "npm:serve@^14.2.0",
         "npm:stripe@14",
         "npm:supabase@^3.5.0"
