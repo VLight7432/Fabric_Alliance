@@ -53,7 +53,7 @@ class OdooClient {
     if (!this.uid) throw new Error("Authentification Odoo refusée");
   }
 
-  async searchRead(model: string, fields: string[], domain: unknown[] = [], limit = 100) {
+  async searchRead(model: string, fields: string[], domain: unknown[] = [], limit = 100, offset = 0) {
     if (!this.uid) throw new Error("Le client Odoo n'est pas authentifié");
     return await this.jsonRpc("object", "execute_kw", [
       this.config.database,
@@ -62,8 +62,20 @@ class OdooClient {
       model,
       "search_read",
       [domain],
-      { fields, limit, order: "write_date asc, id asc" },
+      { fields, limit, offset, order: "write_date asc, id asc" },
     ]) as OdooRecord[];
+  }
+
+  async searchReadAll(model: string, fields: string[], pageSize = 100) {
+    const records: OdooRecord[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const page = await this.searchRead(model, fields, [], pageSize, offset);
+      records.push(...page);
+      if (page.length < pageSize) return records;
+      if (records.length >= 10_000) {
+        throw new Error(`Synchronisation Odoo limitée à 10 000 enregistrements pour ${model}`);
+      }
+    }
   }
 }
 
@@ -125,8 +137,8 @@ export async function syncOdoo(config: OdooConfig) {
   await client.login();
 
   const [customers, orders] = await Promise.all([
-    client.searchRead("res.partner", ["name", "email", "phone", "vat", "company_type", "active", "write_date"]),
-    client.searchRead("sale.order", ["name", "state", "partner_id", "date_order", "amount_total", "currency_id", "write_date"]),
+    client.searchReadAll("res.partner", ["name", "email", "phone", "vat", "company_type", "active", "write_date"]),
+    client.searchReadAll("sale.order", ["name", "state", "partner_id", "date_order", "amount_total", "currency_id", "write_date"]),
   ]);
   const records = [...customers.map(normalizeCustomer), ...orders.map(normalizeOrder)];
   const results = [];
